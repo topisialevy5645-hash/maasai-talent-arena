@@ -569,7 +569,10 @@ async function loadLiveContestants() {
 function renderCategoryContestants(categoryName) {
 
   const databaseContestants = liveContestants
-  .filter(c => String(c.category || '').toLowerCase() === categoryName.toLowerCase())
+  .filter(c =>
+  categoryName === 'TEST VOTING CATEGORY' ||
+  String(c.category || '').toLowerCase() === categoryName.toLowerCase()
+)
   .map(c => ({
     id: c.id,
     name: c.name,
