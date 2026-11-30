@@ -20,12 +20,8 @@ const toast = document.getElementById('toast');
 
 let selectedContestant = 'Sophie Nkoiyo';
 let selectedContestantId = '';
-const contestantIds = {
-  'TEST CONTESTANT': '7f3a9c21-6b84-4d52-9e17-a8c5f2036b41',
-  'TEST CONTESTANT 2': '320a93d1-570f-4109-aaff-587561cfd3ca'
-};
+const contestantIds = {};
 const pricePerVote = 20;
-
 
 // MOBILE NAVIGATION
 
@@ -79,11 +75,16 @@ function showToast(message) {
 
 
 // OPEN VOTING MODAL
-
 function openVoteModal(name) {
 
- selectedContestant = name;
-selectedContestantId = contestantIds[name] || '';
+  const keepSelectedId =
+    selectedContestant === name && selectedContestantId;
+
+  selectedContestant = name;
+
+  selectedContestantId = keepSelectedId
+    ? selectedContestantId
+    : (contestantIds[name] || '');
 
   modalTitle.textContent = `Vote for ${name}`;
 
@@ -392,159 +393,11 @@ const VOTES_API =
   'https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/contestants/votes';
 
 let liveContestants = [];
-// TEMPORARY SAMPLE CONTESTANTS
-// Replace these names and images with real contestants later.
 
-const categoryContestants = {
+// Contestants are managed through Supabase.
+// No built-in or sample contestants.
+const categoryContestants = {};
 
-  'Best Maasai Female TikTok Creator': [
-    { name: 'Amina Naserian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'Naserian Seki', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=85' },
-    { name: 'Purity Lenana', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Best Maasai Male TikTok Creator': [
-    { name: 'David Ole Nkai', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Lenkai Saitoti', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Peter Ntipai', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Maasai MC of the Year': [
-    { name: 'Joseph Lemayian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Michael Sadera', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Samuel Ole Kori', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' }
-  ],
-
-  'Best Maasai Male Gospel Artist': [
-    { name: 'Daniel Ole Seki', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'John Naserian', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Peter Kilelu', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Best Maasai Female Gospel Artist': [
-    { name: 'Anna Naserian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'Grace Seki', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=85' },
-    { name: 'Mary Lenana', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Best Osing’olio Loong’ishu Artist': [
-    { name: 'Kilelu Ole Nkai', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Lenkai Ntipai', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Saitoti Lemayian', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Maasai Comedian of the Year': [
-    { name: 'David Ntipai', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Joseph Saitoti', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Lenkai Ole Kori', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' }
-  ],
-
-  'Best Maasai Secular Music Artist': [
-    { name: 'Kori Lemayian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Nkai Sadera', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Saitoti Lenana', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Maasai Digital Content Creator of the Year': [
-    { name: 'Amani Naserian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'David Seki', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Lenana Saitoti', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Maasai DJ of the Year': [
-    { name: 'DJ Kilelu', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'DJ Lenkai', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'DJ Saitoti', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Maasai Breakthrough Artist of the Year': [
-    { name: 'Amani Ole Nkai', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Lenana Seki', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Naserian Kilelu', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' }
-  ],
-
-  'Maasai Dancer of the Year': [
-    { name: 'Amina Lenana', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'David Saitoti', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Naserian Sadera', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Maasai Male Model of the Year': [
-    { name: 'David Lenana', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Kilelu Seki', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Lenkai Naserian', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Maasai Female Model of the Year': [
-    { name: 'Amina Seki', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'Naserian Lenana', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=85' },
-    { name: 'Purity Saitoti', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Miss Narok 2027': [
-    { name: 'Amina Naserian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'Mary Lenana', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=85' },
-    { name: 'Purity Seki', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Miss Kajiado 2027': [
-    { name: 'Amina Saitoti', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'Grace Naserian', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=85' },
-    { name: 'Naserian Kori', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Miss Samburu 2027': [
-    { name: 'Amina Lenana', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' },
-    { name: 'Mary Naserian', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=85' },
-    { name: 'Purity Sadera', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=85' }
-  ],
-
-  'Mr Narok 2027': [
-    { name: 'David Kilelu', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Joseph Lenana', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Saitoti Naserian', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Mr Kajiado 2027': [
-    { name: 'David Sadera', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Kilelu Lenana', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Lenkai Seki', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Mr Samburu 2027': [
-    { name: 'David Naserian', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Joseph Kori', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Lenana Saitoti', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' }
-  ],
-
-  'Best Maasai Videographer/Filmmaker': [
-    { name: 'David Ole Kori', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Joseph Saitoti', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'Lenkai Ole Nkai', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' }
-  ],
-
-  'Maasai Youth Trailblazer of the Year': [
-    { name: 'Amani Kilelu', location: 'Narok', votes: 0, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85' },
-    { name: 'David Ntipai', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
-    { name: 'Naserian Saitoti', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' }
-  ]
-  ,
-
-  'TEST VOTING CATEGORY': [
-    {
-      name: 'TEST CONTESTANT',
-      location: 'Testing',
-      votes: 0,
-      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85'
-    },
-    {
-      name: 'TEST CONTESTANT 2',
-      location: 'Testing',
-      votes: 0,
-      image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85'
-    }
-  ]
-};
 // LOAD LIVE CONTESTANT VOTES
 async function loadLiveContestants() {
   try {
@@ -555,7 +408,7 @@ async function loadLiveContestants() {
       throw new Error('Could not load live votes');
     }
 
-    liveContestants = result.contestants;
+    liveContestants = result.contestants.filter(c => c.is_active === true);
 
     console.log('Live contestant votes loaded:', liveContestants);
 
@@ -570,28 +423,30 @@ function renderCategoryContestants(categoryName) {
 
   const databaseContestants = liveContestants
   .filter(c =>
-  categoryName === 'TEST VOTING CATEGORY' ||
-  String(c.category || '').toLowerCase() === categoryName.toLowerCase()
+  String(c.category || '').trim().toLowerCase() ===
+  categoryName.trim().toLowerCase()
 )
   .map(c => ({
     id: c.id,
     name: c.name,
-    location: c.category,
+    location: '',
     votes: Number(c.total_votes) || 0,
     image: c.photo || ''
   }));
-
-const contestants = [
-  ...(databaseContestants.length
-    ? databaseContestants
-    : (categoryContestants[categoryName] || []))
-];
+const contestants = databaseContestants;
 
   // Sort alphabetically before voting
   contestants.sort((a, b) => a.name.localeCompare(b.name));
 
   topContestants.innerHTML = '';
-
+  if (contestants.length === 0) {
+  topContestants.innerHTML = `
+    <p style="text-align:center;padding:25px;color:#aaa;">
+      No contestants registered yet.
+    </p>
+  `;
+  return;
+}
   contestants.forEach((contestant, index) => {
 
     const row = document.createElement('div');
@@ -616,27 +471,39 @@ const contestants = [
       background:#171720;
       border:1px solid rgba(255,255,255,.10);
     `;
+row.innerHTML = `
+  <span class="rank">${String(index + 1).padStart(2, '0')}</span>
 
-    row.innerHTML = `
-      <span class="rank">${index + 1}</span>
+  <img
+    src="${contestant.image}"
+    alt="${contestant.name}"
+    style="width:55px;height:55px;object-fit:cover;border-radius:50%;"
+  >
 
-      <img
-        src="${contestant.image}"
-        alt="${contestant.name}"
-        style="width:55px;height:55px;object-fit:cover;border-radius:50%;"
-      >
+  <div style="flex:1;min-width:0;">
+    <strong style="display:block;color:#fff;">
+      ${contestant.name}
+    </strong>
 
-      <div style="flex:1;min-width:0;">
-        <strong style="display:block;color:#fff;">${contestant.name}</strong>
-        <small style="color:#a6a6b2;">${categoryName} · ${contestant.location}</small>
-      </div>
+    <small style="display:block;color:#d9a441;margin-top:5px;">
+      ${categoryName}
+    </small>
 
-      <div style="text-align:right;">
-        <strong style="color:#f5b82e;">${contestant.votes.toLocaleString()}</strong>
-        <small style="display:block;color:#a6a6b2;">votes</small>
-      </div>
-    `;
+    <small style="display:block;color:#a6a6b2;margin-top:3px;">
+      OFFICIAL CONTESTANT
+    </small>
+  </div>
 
+  <div style="text-align:right;min-width:65px;">
+    <strong style="color:#f5b82e;font-size:18px;">
+      ${contestant.votes.toLocaleString('en-KE')}
+    </strong>
+
+    <small style="display:block;color:#a6a6b2;font-size:10px;letter-spacing:1px;">
+      VOTES
+    </small>
+  </div>
+`;
     topContestants.appendChild(row);
 
   });
@@ -702,7 +569,7 @@ topContestants.addEventListener('click', event => {
   document.getElementById('featuredName').textContent = name;
 
   document.getElementById('featuredCategory').textContent =
-    `${row.dataset.category} · ${row.dataset.location}`;
+    row.dataset.category;
 
   document.getElementById('featuredImage').src =
     row.dataset.image.replace('w=160', 'w=700');
