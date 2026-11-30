@@ -180,30 +180,24 @@ document.addEventListener('keydown', event => {
 
 });
 
-
-
- // M-PESA STK PUSH VOTING
+// M-PESA STK PUSH VOTING
 
 confirmVote.addEventListener('click', async () => {
-
   const phone = votePhone.value.trim();
   const quantity = Number(voteQuantity.value);
 
-  // Validate contestant
   if (!selectedContestantId) {
     modalFeedback.textContent =
       'This contestant is not registered for payment yet.';
     return;
   }
 
-  // Validate phone number
   if (!/^(07|01)\d{8}$/.test(phone)) {
     modalFeedback.textContent =
       'Enter a valid Kenyan phone number, e.g. 0712345678.';
     return;
   }
 
-  // Validate vote quantity
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
     modalFeedback.textContent =
       'Enter a valid number of votes (1–1000).';
@@ -218,7 +212,6 @@ confirmVote.addEventListener('click', async () => {
   confirmVote.disabled = true;
 
   try {
-
     const response = await fetch(
       'https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/daraja/stkpush',
       {
@@ -242,21 +235,69 @@ confirmVote.addEventListener('click', async () => {
       );
     }
 
+    if (!result.payment_id) {
+      throw new Error(
+        'Payment reference missing. Please contact support.'
+      );
+    }
+
     modalFeedback.textContent =
-      `STK Push initiated! Check ${phone} and enter your M-Pesa PIN to pay KSh ${amount.toLocaleString('en-KE')}. Your vote will only count after payment is verified.`;
+      `M-Pesa prompt sent to ${phone}. Enter your PIN to pay KSh ${amount.toLocaleString('en-KE')}. Waiting for payment confirmation...`;
+
+    // CHECK VERIFIED PAYMENT STATUS
+    let paymentFinished = false;
+
+    for (let attempt = 0; attempt < 60; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+
+      try {
+        const statusResponse = await fetch(
+          `https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/daraja/status?payment_id=${encodeURIComponent(result.payment_id)}`
+        );
+
+        const statusResult = await statusResponse.json();
+
+        if (!statusResponse.ok || !statusResult.success) {
+          continue;
+        }
+
+        if (statusResult.status === 'completed') {
+          modalFeedback.textContent =
+            `Payment successful! ${statusResult.vote_count} votes have been confirmed. Thank you for supporting ${selectedContestant}.`;
+
+          paymentFinished = true;
+          break;
+        }
+
+        if (statusResult.status === 'failed') {
+          modalFeedback.textContent =
+            'Payment failed. No votes have been added. Please try again.';
+
+          paymentFinished = true;
+          break;
+        }
+
+        modalFeedback.textContent =
+          `Payment pending. We are still verifying your M-Pesa payment. Please wait...`;
+      } catch (statusError) {
+        // Continue checking if a temporary network error occurs.
+      }
+    }
+
+    if (!paymentFinished) {
+      modalFeedback.textContent =
+        'Payment still pending. We have not confirmed your votes yet. Please wait and check again shortly. Do not pay again while this payment is being verified.';
+    }
 
   } catch (error) {
-
     modalFeedback.textContent =
-      error.message || 'Unable to send payment request. Please try again.';
-
+      error.message ||
+      'Unable to send payment request. Please try again.';
   } finally {
-
     confirmVote.disabled = false;
-
   }
-
 });
+
 
 // COMPETITION COUNTDOWN
 // Change this date to your actual voting deadline.
