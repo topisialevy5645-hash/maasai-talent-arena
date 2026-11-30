@@ -485,13 +485,41 @@ row.innerHTML = `
       ${contestant.name}
     </strong>
 
-    <small style="display:block;color:#d9a441;margin-top:5px;">
-      ${categoryName}
-    </small>
+    <div style="
+      margin-top:6px;
+      width:100%;
+      overflow-x:auto;
+      white-space:nowrap;
+      scrollbar-width:none;
+    ">
+      <span style="
+        display:inline-block;
+        color:#d9a441;
+        font-size:11px;
+        font-weight:700;
+        white-space:nowrap;
+      ">${categoryName}</span>
+    </div>
 
-    <small style="display:block;color:#a6a6b2;margin-top:3px;">
+    <div style="
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      margin-top:8px;
+      padding:5px 10px;
+      border-radius:30px;
+      background:linear-gradient(135deg,rgba(245,184,46,.18),rgba(217,164,65,.06));
+      border:1px solid rgba(245,184,46,.45);
+      color:#f5c96a;
+      font-size:8px;
+      font-weight:800;
+      letter-spacing:1.3px;
+      white-space:nowrap;
+      box-shadow:0 0 10px rgba(245,184,46,.08);
+    ">
+      <i class="fas fa-certificate"></i>
       OFFICIAL CONTESTANT
-    </small>
+    </div>
   </div>
 
   <div style="text-align:right;min-width:65px;">
