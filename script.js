@@ -388,7 +388,10 @@ const leaderboardSection = document.getElementById('leaderboard');
 const topContestants = document.getElementById('topContestants');
 
 let selectedCategory = 'All Categories';
+const VOTES_API =
+  'https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/contestants/votes';
 
+let liveContestants = [];
 // TEMPORARY SAMPLE CONTESTANTS
 // Replace these names and images with real contestants later.
 
@@ -542,13 +545,44 @@ const categoryContestants = {
     }
   ]
 };
+// LOAD LIVE CONTESTANT VOTES
+async function loadLiveContestants() {
+  try {
+    const response = await fetch(VOTES_API);
+    const result = await response.json();
 
+    if (!response.ok || !result.success) {
+      throw new Error('Could not load live votes');
+    }
+
+    liveContestants = result.contestants;
+
+    console.log('Live contestant votes loaded:', liveContestants);
+
+  } catch (error) {
+    console.error('Live vote loading error:', error);
+  }
+}
 
 // RENDER CONTESTANTS
 
 function renderCategoryContestants(categoryName) {
 
-  const contestants = [...(categoryContestants[categoryName] || [])];
+  const databaseContestants = liveContestants
+  .filter(c => String(c.category || '').toLowerCase() === categoryName.toLowerCase())
+  .map(c => ({
+    id: c.id,
+    name: c.name,
+    location: c.category,
+    votes: Number(c.total_votes) || 0,
+    image: c.photo || ''
+  }));
+
+const contestants = [
+  ...(databaseContestants.length
+    ? databaseContestants
+    : (categoryContestants[categoryName] || []))
+];
 
   // Sort alphabetically before voting
   contestants.sort((a, b) => a.name.localeCompare(b.name));
@@ -562,6 +596,7 @@ function renderCategoryContestants(categoryName) {
     row.className = 'contestant-row';
 
     row.dataset.name = contestant.name;
+    row.dataset.id = contestant.id || contestantIds[contestant.name] || '';
     row.dataset.category = categoryName;
     row.dataset.location = contestant.location;
     row.dataset.votes = contestant.votes;
@@ -639,6 +674,9 @@ leaderboardTitle.textContent =
 
 renderCategoryContestants(selectedCategory);
 console.log('Contestants rendered:', topContestants.children.length);
+loadLiveContestants().then(() => {
+  renderCategoryContestants(selectedCategory);
+});
 console.log('Top contestants element:', topContestants);
 // SELECT CONTESTANT FROM LEADERBOARD
 
@@ -651,7 +689,7 @@ topContestants.addEventListener('click', event => {
   const name = row.dataset.name;
 
   selectedContestant = name;
-
+  selectedContestantId = row.dataset.id || contestantIds[name] || '';
   // Update Cast Your Vote panel
   document.getElementById('featuredName').textContent = name;
 
