@@ -12,13 +12,18 @@ const closeModal = document.getElementById('closeModal');
 const confirmVote = document.getElementById('confirmVote');
 const voteQuantity = document.getElementById('voteQuantity');
 const voteTotal = document.getElementById('voteTotal');
+const votePhone = document.getElementById('votePhone');
 
 const modalTitle = document.getElementById('modalTitle');
 const modalFeedback = document.getElementById('modalFeedback');
 const toast = document.getElementById('toast');
 
 let selectedContestant = 'Sophie Nkoiyo';
-
+let selectedContestantId = '';
+const contestantIds = {
+  'TEST CONTESTANT': '7f3a9c21-6b84-4d52-9e17-a8c5f2036b41',
+  'TEST CONTESTANT 2': '320a93d1-570f-4109-aaff-587561cfd3ca'
+};
 const pricePerVote = 20;
 
 
@@ -77,13 +82,15 @@ function showToast(message) {
 
 function openVoteModal(name) {
 
-  selectedContestant = name;
+ selectedContestant = name;
+selectedContestantId = contestantIds[name] || '';
 
   modalTitle.textContent = `Vote for ${name}`;
 
   modalFeedback.textContent = '';
 
  voteQuantity.value = '';
+ votePhone.value = '';
 
   updateVoteTotal();
 
@@ -174,12 +181,80 @@ document.addEventListener('keydown', event => {
 });
 
 
-// DEMONSTRATION VOTE CONFIRMATION
 
-confirmVote.addEventListener('click', () => {
+ // M-PESA STK PUSH VOTING
+
+confirmVote.addEventListener('click', async () => {
+
+  const phone = votePhone.value.trim();
+  const quantity = Number(voteQuantity.value);
+
+  // Validate contestant
+  if (!selectedContestantId) {
+    modalFeedback.textContent =
+      'This contestant is not registered for payment yet.';
+    return;
+  }
+
+  // Validate phone number
+  if (!/^(07|01)\d{8}$/.test(phone)) {
+    modalFeedback.textContent =
+      'Enter a valid Kenyan phone number, e.g. 0712345678.';
+    return;
+  }
+
+  // Validate vote quantity
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
+    modalFeedback.textContent =
+      'Enter a valid number of votes (1–1000).';
+    return;
+  }
+
+  const amount = quantity * pricePerVote;
 
   modalFeedback.textContent =
-    'Demo only: no payment has been made and no vote has been recorded.';
+    'Sending M-Pesa payment request...';
+
+  confirmVote.disabled = true;
+
+  try {
+
+    const response = await fetch(
+      'https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/daraja/stkpush',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contestant_id: selectedContestantId,
+          vote_count: quantity,
+          phone_number: phone
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || 'Payment request failed.'
+      );
+    }
+
+    modalFeedback.textContent =
+      `STK Push initiated! Check ${phone} and enter your M-Pesa PIN to pay KSh ${amount.toLocaleString('en-KE')}. Your vote will only count after payment is verified.`;
+
+  } catch (error) {
+
+    modalFeedback.textContent =
+      error.message || 'Unable to send payment request. Please try again.';
+
+  } finally {
+
+    confirmVote.disabled = false;
+
+  }
 
 });
 
@@ -409,7 +484,22 @@ const categoryContestants = {
     { name: 'David Ntipai', location: 'Kajiado', votes: 0, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85' },
     { name: 'Naserian Saitoti', location: 'Samburu', votes: 0, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85' }
   ]
+  ,
 
+  'TEST VOTING CATEGORY': [
+    {
+      name: 'TEST CONTESTANT',
+      location: 'Testing',
+      votes: 0,
+      image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=85'
+    },
+    {
+      name: 'TEST CONTESTANT 2',
+      location: 'Testing',
+      votes: 0,
+      image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=160&q=85'
+    }
+  ]
 };
 
 
