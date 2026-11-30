@@ -680,6 +680,11 @@ console.log('Contestants rendered:', topContestants.children.length);
 loadLiveContestants().then(() => {
   renderCategoryContestants(selectedCategory);
 });
+// AUTOMATIC LIVE VOTE REFRESH EVERY 30 SECONDS
+setInterval(async () => {
+  await loadLiveContestants();
+  renderCategoryContestants(selectedCategory);
+}, 30000);
 console.log('Top contestants element:', topContestants);
 // SELECT CONTESTANT FROM LEADERBOARD
 
