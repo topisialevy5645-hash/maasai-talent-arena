@@ -495,6 +495,7 @@ const leaderboardSection = document.getElementById('leaderboard');
 const topContestants = document.getElementById('topContestants');
 
 let selectedCategory = 'All Categories';
+let featuredContestantManuallySelected = false;
 const VOTES_API =
   'https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/contestants/votes';
 
@@ -522,7 +523,54 @@ async function loadLiveContestants() {
     console.error('Live vote loading error:', error);
   }
 }
+// UPDATE FEATURED CONTESTANT FROM SUPABASE
+function updateFeaturedContestant(categoryName) {
+  const featuredName = document.getElementById('featuredName');
+  const featuredCategory = document.getElementById('featuredCategory');
+  const featuredImage = document.getElementById('featuredImage');
 
+  const contestants = liveContestants.filter(c =>
+    c.category?.trim().toLowerCase() ===
+    categoryName.trim().toLowerCase()
+  );
+
+  // No active contestants in this category
+  if (contestants.length === 0) {
+    selectedContestant = '';
+    selectedContestantId = '';
+
+    featuredName.textContent = 'No contestant registered';
+    featuredCategory.textContent = categoryName;
+
+    featuredImage.removeAttribute('src');
+    featuredImage.hidden = true;
+
+    voteButton.disabled = true;
+    return;
+  }
+
+  // Select the contestant with the highest votes
+  const topContestant = contestants.reduce((top, current) =>
+    Number(current.total_votes || 0) >
+    Number(top.total_votes || 0) ? current : top
+  );
+
+  selectedContestant = topContestant.name;
+  selectedContestantId = topContestant.id;
+
+  featuredName.textContent = topContestant.name;
+  featuredCategory.textContent = topContestant.category;
+
+  if (topContestant.photo) {
+    featuredImage.src = topContestant.photo;
+    featuredImage.hidden = false;
+  } else {
+    featuredImage.removeAttribute('src');
+    featuredImage.hidden = true;
+  }
+
+  voteButton.disabled = false;
+}
 // RENDER CONTESTANTS
 
 function renderCategoryContestants(categoryName) {
@@ -653,11 +701,13 @@ categoryCards.forEach(card => {
 
     event.preventDefault();
 
-    selectedCategory = card.dataset.category;
+   selectedCategory = card.dataset.category;
+   featuredContestantManuallySelected = false;
+leaderboardTitle.textContent = `🏆 ${selectedCategory}`;
 
-    leaderboardTitle.textContent = `🏆 ${selectedCategory}`;
 
-    renderCategoryContestants(selectedCategory);
+updateFeaturedContestant(selectedCategory);
+renderCategoryContestants(selectedCategory);
 
     leaderboardSection.scrollIntoView({
       behavior: 'smooth',
@@ -679,12 +729,19 @@ leaderboardTitle.textContent =
 renderCategoryContestants(selectedCategory);
 console.log('Contestants rendered:', topContestants.children.length);
 loadLiveContestants().then(() => {
+  updateFeaturedContestant(selectedCategory);
   renderCategoryContestants(selectedCategory);
 });
+
 // AUTOMATIC LIVE VOTE REFRESH EVERY 30 SECONDS
 setInterval(async () => {
   await loadLiveContestants();
+
   renderCategoryContestants(selectedCategory);
+
+  if (!featuredContestantManuallySelected) {
+    updateFeaturedContestant(selectedCategory);
+  }
 }, 30000);
 console.log('Top contestants element:', topContestants);
 // SELECT CONTESTANT FROM LEADERBOARD
@@ -699,6 +756,8 @@ topContestants.addEventListener('click', event => {
 
   selectedContestant = name;
   selectedContestantId = row.dataset.id || contestantIds[name] || '';
+  featuredContestantManuallySelected = true;
+
   // Update Cast Your Vote panel
   document.getElementById('featuredName').textContent = name;
 
