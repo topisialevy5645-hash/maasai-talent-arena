@@ -381,15 +381,14 @@ confirmVote.addEventListener('click', async () => {
 });
 
 
-// COMPETITION COUNTDOWN
-// Change this date to your actual voting deadline.
 
-const competitionEnd = new Date(
-  '2027-03-31T23:59:59+03:00'
-).getTime();
+// COMPETITION COUNTDOWN — LOAD DATE FROM SUPABASE
 
+let competitionEnd = null;
 
 function updateCountdown() {
+
+  if (!competitionEnd) return;
 
   const distance = competitionEnd - Date.now();
 
@@ -403,9 +402,7 @@ function updateCountdown() {
   if (distance <= 0) {
 
     ids.forEach(id => {
-
       document.getElementById(id).textContent = '00';
-
     });
 
     document.querySelector(
@@ -413,44 +410,72 @@ function updateCountdown() {
     ).textContent = 'Competition has ended';
 
     return;
-
   }
 
   const values = [
-
-    Math.floor(
-      distance / (1000 * 60 * 60 * 24)
-    ),
-
-    Math.floor(
-      (distance / (1000 * 60 * 60)) % 24
-    ),
-
-    Math.floor(
-      (distance / (1000 * 60)) % 60
-    ),
-
-    Math.floor(
-      (distance / 1000) % 60
-    )
-
+    Math.floor(distance / (1000 * 60 * 60 * 24)),
+    Math.floor((distance / (1000 * 60 * 60)) % 24),
+    Math.floor((distance / (1000 * 60)) % 60),
+    Math.floor((distance / 1000) % 60)
   ];
 
   ids.forEach((id, index) => {
-
     document.getElementById(id).textContent =
       String(values[index]).padStart(2, '0');
-
   });
+
+}
+
+
+// LOAD EVENT DATE FROM CLOUDFLARE WORKER / SUPABASE
+
+async function loadCompetitionDate() {
+
+  try {
+
+    const response = await fetch(
+      'https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/settings/countdown'
+    );
+
+    if (!response.ok) {
+      throw new Error('Could not load competition date');
+    }
+
+    const data = await response.json();
+
+    if (
+      !data.success ||
+      !data.event_date ||
+      !Number.isFinite(new Date(data.event_date).getTime())
+    ) {
+      throw new Error('Invalid competition date from Supabase');
+    }
+
+    competitionEnd = new Date(data.event_date).getTime();
+
+    updateCountdown();
+
+    console.log('Competition date loaded from Supabase:', data.event_date);
+
+  } catch (error) {
+
+    console.error('COUNTDOWN LOAD ERROR:', error);
+
+    document.querySelector(
+      '.countdown-heading strong'
+    ).textContent = 'Countdown temporarily unavailable';
+
+  }
 
 }
 
 
 // START COUNTDOWN
 
-updateCountdown();
+loadCompetitionDate();
 
 window.setInterval(updateCountdown, 1000);
+
 
 
 // LOGIN / REGISTRATION BUTTON
