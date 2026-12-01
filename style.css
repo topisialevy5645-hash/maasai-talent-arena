@@ -1861,24 +1861,46 @@ footer > small {
     font-size: 12px;
   }
 }
-/* FIX: KEEP TOP CONTESTANTS VISIBLE */
+/* PREMIUM SCROLLING LEADERBOARD */
 
 #topContestants {
   display: flex;
   flex-direction: column;
   width: 100%;
   min-height: 50px;
-  height: auto;
-  overflow: visible;
+  max-height: 430px;
+  overflow-y: auto;
+  overflow-x: hidden;
   visibility: visible;
   opacity: 1;
+
+  scrollbar-width: thin;
+  scrollbar-color: #f5b82e #171720;
+  scroll-behavior: smooth;
 }
 
 #topContestants .contestant-row {
   display: flex;
+  flex: 0 0 auto;
   width: 100%;
   visibility: visible;
   opacity: 1;
+}
+
+/* GOLD SCROLLBAR — CHROME AND EDGE */
+
+#topContestants::-webkit-scrollbar {
+  width: 6px;
+}
+
+#topContestants::-webkit-scrollbar-track {
+  background: #171720;
+  border-radius: 10px;
+}
+
+#topContestants::-webkit-scrollbar-thumb {
+  background: linear-gradient(#f5d477, #b77b13);
+  border-radius: 10px;
 }
 
 /* =================================
