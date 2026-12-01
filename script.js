@@ -17,7 +17,69 @@ const votePhone = document.getElementById('votePhone');
 const modalTitle = document.getElementById('modalTitle');
 const modalFeedback = document.getElementById('modalFeedback');
 const toast = document.getElementById('toast');
+// PAYMENT RESULT SCREEN ELEMENTS
+const paymentResultScreen =
+  document.getElementById('paymentResultScreen');
 
+const paymentResultIcon =
+  document.getElementById('paymentResultIcon');
+
+const paymentResultTitle =
+  document.getElementById('paymentResultTitle');
+
+const paymentResultMessage =
+  document.getElementById('paymentResultMessage');
+
+const paymentResultStatus =
+  document.getElementById('paymentResultStatus');
+
+const paymentResultButton =
+  document.getElementById('paymentResultButton');
+
+  const paymentModalContainer =
+  voteModal.querySelector('.modal');
+
+// DISPLAY PAYMENT RESULT
+function showPaymentResult(type, title, message, status) {
+
+  paymentModalContainer.classList.add('payment-result-active');
+
+  paymentResultScreen.className =
+    `payment-result-screen active ${type}`;
+
+  if (type === 'success') {
+    paymentResultIcon.innerHTML =
+      '<i class="fas fa-check"></i>';
+  } else if (type === 'failed') {
+    paymentResultIcon.innerHTML =
+      '<i class="fas fa-times"></i>';
+  } else {
+    paymentResultIcon.innerHTML =
+      '<i class="fas fa-clock"></i>';
+  }
+  paymentResultButton.textContent =
+  type === 'success' ? 'DONE' :
+  type === 'failed' ? 'TRY AGAIN' :
+  'CLOSE';
+  paymentResultTitle.textContent = title;
+  paymentResultMessage.textContent = message;
+  paymentResultStatus.textContent = status;
+
+}
+
+// RESET PAYMENT RESULT
+function resetPaymentResult() {
+
+  paymentModalContainer.classList.remove('payment-result-active');
+
+  paymentResultScreen.className = 'payment-result-screen';
+
+}
+// CLOSE PAYMENT RESULT
+paymentResultButton.addEventListener('click', () => {
+  hideVoteModal();
+  resetPaymentResult();
+});
 let selectedContestant = 'Sophie Nkoiyo';
 let selectedContestantId = '';
 const contestantIds = {};
@@ -76,7 +138,7 @@ function showToast(message) {
 
 // OPEN VOTING MODAL
 function openVoteModal(name) {
-
+resetPaymentResult();
   const keepSelectedId =
     selectedContestant === name && selectedContestantId;
 
@@ -242,8 +304,12 @@ confirmVote.addEventListener('click', async () => {
       );
     }
 
-    modalFeedback.textContent =
-      `M-Pesa prompt sent to ${phone}. Enter your PIN to pay KSh ${amount.toLocaleString('en-KE')}. Waiting for payment confirmation...`;
+    showPaymentResult(
+  'pending',
+  'WAITING FOR PAYMENT',
+  `An M-PESA prompt has been sent to ${phone}. Enter your PIN to pay KSh ${amount.toLocaleString('en-KE')}. We are waiting for confirmation.`,
+  'AWAITING M-PESA CONFIRMATION'
+);
 
     // CHECK VERIFIED PAYMENT STATUS
     let paymentFinished = false;
@@ -262,21 +328,31 @@ confirmVote.addEventListener('click', async () => {
           continue;
         }
 
-        if (statusResult.status === 'completed') {
-          modalFeedback.textContent =
-            `Payment successful! ${statusResult.vote_count} votes have been confirmed. Thank you for supporting ${selectedContestant}.`;
+       if (statusResult.status === 'completed') {
 
-          paymentFinished = true;
-          break;
-        }
+  showPaymentResult(
+    'success',
+    'PAYMENT SUCCESSFUL!',
+    `${statusResult.vote_count} votes have been confirmed for ${selectedContestant}. Thank you for supporting Maasai talent.`,
+    'VERIFIED BY M-PESA'
+  );
 
-        if (statusResult.status === 'failed') {
-          modalFeedback.textContent =
-            'Payment failed. No votes have been added. Please try again.';
+  paymentFinished = true;
+  break;
+}
 
-          paymentFinished = true;
-          break;
-        }
+       if (statusResult.status === 'failed') {
+
+  showPaymentResult(
+    'failed',
+    'PAYMENT FAILED!',
+    'Your payment was not successful. No votes have been added. Please try again.',
+    'PAYMENT NOT SUCCESSFUL'
+  );
+
+  paymentFinished = true;
+  break;
+}
 
         modalFeedback.textContent =
           `Payment pending. We are still verifying your M-Pesa payment. Please wait...`;
@@ -286,10 +362,15 @@ confirmVote.addEventListener('click', async () => {
     }
 
     if (!paymentFinished) {
-      modalFeedback.textContent =
-        'Payment still pending. We have not confirmed your votes yet. Please wait and check again shortly. Do not pay again while this payment is being verified.';
-    }
 
+  showPaymentResult(
+    'pending',
+    'PAYMENT STILL PROCESSING',
+    'Your M-PESA payment has not yet been confirmed. Your votes have not been counted yet. Please check again shortly. Do not make another payment while this one is being verified.',
+    'AWAITING M-PESA CONFIRMATION'
+  );
+
+}
   } catch (error) {
     modalFeedback.textContent =
       error.message ||
