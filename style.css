@@ -4368,3 +4368,153 @@ footer > small {
 .hall-of-fame-year small {
   font-size: 8px !important;
 }
+/* =================================
+   PREMIUM M-PESA PAYMENT RESULT
+================================= */
+
+.payment-result-screen {
+  display: none;
+  width: 100%;
+  min-height: 420px;
+  padding: 35px 20px;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  animation: paymentResultAppear .4s ease;
+}
+
+.payment-result-screen.active {
+  display: flex;
+}
+
+.payment-result-icon {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 75px;
+  color: #fff;
+  background: #16a34a;
+  box-shadow: 0 0 35px rgba(22,163,74,.35);
+}
+
+.payment-result-screen.failed .payment-result-icon {
+  background: #dc2626;
+  box-shadow: 0 0 35px rgba(220,38,38,.35);
+}
+
+.payment-result-screen.pending .payment-result-icon {
+  background: #d9a441;
+  box-shadow: 0 0 35px rgba(217,164,65,.35);
+}
+
+.payment-result-screen h2 {
+  color: #16a34a;
+  font-size: 25px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.payment-result-screen.failed h2 {
+  color: #ef4444;
+}
+
+.payment-result-screen.pending h2 {
+  color: #d9a441;
+}
+
+.payment-result-screen p {
+  color: #bdbdc8;
+  line-height: 1.7;
+  max-width: 340px;
+}
+
+.payment-result-status {
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.payment-result-screen.failed .payment-result-status {
+  color: #ef4444;
+}
+
+.payment-result-screen.pending .payment-result-status {
+  color: #d9a441;
+}
+
+#paymentResultButton {
+  padding: 13px 35px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(135deg,#d9a441,#f5c96a);
+  color: #111;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+@keyframes paymentResultAppear {
+  from {
+    opacity: 0;
+    transform: scale(.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* SHOW PAYMENT RESULT IN PLACE OF VOTING FORM */
+
+.modal.payment-result-active > :not(.payment-result-screen):not(.modal-close) {
+  display: none !important;
+}
+
+.modal.payment-result-active {
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+/* MAKE PAYMENT RESULT ICONS CLEARLY VISIBLE */
+
+.payment-result-icon i {
+  display: inline-block !important;
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  font-style: normal !important;
+  font-size: 75px !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+}
+
+.payment-result-screen.success .payment-result-icon {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+
+.payment-result-screen.failed .payment-result-icon {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
+/* FORCE PAYMENT RESULT TO REPLACE THE VOTING FORM */
+
+#voteModal .modal.payment-result-active > .payment-result-screen {
+  display: flex !important;
+}
+
+#voteModal .modal.payment-result-active > .eyebrow,
+#voteModal .modal.payment-result-active > #modalTitle,
+#voteModal .modal.payment-result-active > .modal-description,
+#voteModal .modal.payment-result-active > label,
+#voteModal .modal.payment-result-active > input,
+#voteModal .modal.payment-result-active > .modal-total,
+#voteModal .modal.payment-result-active > #confirmVote,
+#voteModal .modal.payment-result-active > #modalFeedback {
+  display: none !important;
+}
