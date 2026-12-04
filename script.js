@@ -517,7 +517,7 @@ async function loadLiveContestants() {
 
     liveContestants = result.contestants.filter(c => c.is_active === true);
 
-    console.log('Live contestant votes loaded:', liveContestants);
+console.log('Live contestant votes loaded:', liveContestants);
 
   } catch (error) {
     console.error('Live vote loading error:', error);
@@ -1345,91 +1345,124 @@ document.addEventListener("keydown", function (event) {
 
 });
 
-/* ================= HALL OF FAME WINNERS ================= */
 
-const hallOfFameWinners = [
-  {
-    name: "Naserian K.",
-    category: "Maasai Female Creator of the Year",
-    year: "2027",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80"
-  },
-  {
-    name: "Ole Saitoti",
-    category: "Maasai Male Creator of the Year",
-    year: "2027",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80"
-  },
-  {
-    name: "Nashipai M.",
-    category: "Maasai Music Artist of the Year",
-    year: "2027",
-    image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=500&q=80"
-  },
-  {
-    name: "Lemayian T.",
-    category: "Maasai Videographer / Filmmaker of the Year",
-    year: "2027",
-    image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80"
-  },
-  {
-    name: "Kilel S.",
-    category: "Maasai Youth Trailblazer of the Year",
-    year: "2027",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80"
-  },
-  {
-    name: "Sankale M.",
-    category: "Maasai Comedian of the Year",
-    year: "2027",
-    image: "https://images.unsplash.com/photo-1504593811423-6dd665756598?auto=format&fit=crop&w=500&q=80"
-  }
-];
+/* ==========================================
+   OFFICIAL HALL OF FAME — SUPABASE RESULTS
+========================================== */
 
-/* =============== END HALL OF FAME DATA =============== */
-/* ============== DISPLAY HALL OF FAME WINNERS ============== */
+const hallOfFameContainer =
+  document.getElementById("hallOfFameWinners");
 
-const hallOfFameContainer = document.getElementById("hallOfFameWinners");
+const HALL_OF_FAME_API =
+  "https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/competition/results";
 
-function displayHallOfFame() {
+async function displayHallOfFame() {
   if (!hallOfFameContainer) return;
 
-  hallOfFameContainer.innerHTML = hallOfFameWinners.map(winner => `
-    <article class="hall-of-fame-card">
+  try {
+    const response = await fetch(HALL_OF_FAME_API);
+    const data = await response.json();
 
-      <div class="hall-of-fame-card-image">
-        <img src="${winner.image}" alt="${winner.name}" loading="lazy">
-        <span class="hall-of-fame-winner-badge">
-          <i class="fas fa-trophy"></i> WINNER
-        </span>
-      </div>
+    if (!response.ok || !data.success || !Array.isArray(data.results)) {
+      throw new Error(
+        data.message || "Could not load Hall of Fame results."
+      );
+    }
 
-      <div class="hall-of-fame-card-content">
+    hallOfFameContainer.innerHTML = "";
 
-        <span class="hall-of-fame-card-year">
-          ${winner.year} · FIRST EDITION
-        </span>
+    data.results.forEach(result => {
+      const card = document.createElement("article");
+      card.className = "hall-of-fame-card";
 
-        <h3>${winner.name}</h3>
+      const imageArea = document.createElement("div");
+      imageArea.className = "hall-of-fame-card-image";
 
-        <p class="hall-of-fame-card-category">
-          ${winner.category}
-        </p>
+      if (result.photo) {
+        const image = document.createElement("img");
+        image.src = result.photo;
+        image.alt = result.name || result.category;
+        image.loading = "lazy";
+        imageArea.appendChild(image);
+      }
 
-        <div class="hall-of-fame-card-footer">
-          <i class="fas fa-crown"></i>
-          <span>MAASAI PEOPLE'S CHOICE AWARDS</span>
-        </div>
+      if (result.name) {
+        const badge = document.createElement("span");
+        badge.className = "hall-of-fame-winner-badge";
 
-      </div>
+        const isFinalized = data.status === "finalized";
 
-    </article>
-  `).join("");
+        badge.innerHTML = isFinalized
+          ? '<i class="fas fa-trophy"></i> 2027 WINNER'
+          : '<i class="fas fa-chart-line"></i> CURRENT LEADER';
+
+        imageArea.appendChild(badge);
+      }
+
+      const content = document.createElement("div");
+      content.className = "hall-of-fame-card-content";
+
+      const year = document.createElement("span");
+      year.className = "hall-of-fame-card-year";
+      year.textContent = "2027 · FIRST EDITION";
+
+      const name = document.createElement("h3");
+      name.textContent = result.name || "";
+
+      const category = document.createElement("p");
+      category.className = "hall-of-fame-card-category";
+      category.textContent = result.category;
+
+      const footer = document.createElement("div");
+      footer.className = "hall-of-fame-card-footer";
+
+      footer.innerHTML =
+        '<i class="fas fa-crown"></i>' +
+        "<span>MAASAI PEOPLE'S CHOICE AWARDS</span>";
+
+      content.append(year, name, category);
+
+      if (result.total_votes !== null && result.total_votes !== undefined) {
+        const votes = document.createElement("p");
+        votes.className = "hall-of-fame-card-votes";
+        votes.textContent =
+          `${Number(result.total_votes).toLocaleString("en-KE")} VOTES`;
+
+        content.appendChild(votes);
+      }
+
+      content.appendChild(footer);
+      card.append(imageArea, content);
+
+      hallOfFameContainer.appendChild(card);
+    });
+
+    console.log(
+      "Hall of Fame loaded:",
+      data.status,
+      data.results.length,
+      "categories"
+    );
+
+  } catch (error) {
+    console.error("HALL OF FAME ERROR:", error);
+
+    hallOfFameContainer.innerHTML = `
+      <p style="text-align:center;padding:25px;color:#aaa;">
+        Hall of Fame results are temporarily unavailable.
+      </p>
+    `;
+  }
 }
 
+// LOAD HALL OF FAME WHEN WEBSITE OPENS
 displayHallOfFame();
 
-/* ============== END HALL OF FAME DISPLAY ============== */
+// REFRESH HALL OF FAME EVERY 30 SECONDS
+window.setInterval(displayHallOfFame, 30000);
+
+/* ============== END OFFICIAL HALL OF FAME ============== */
+
 
 /* ==========================================
    EVENT TICKET CHECKOUT — M-PESA PAYMENT

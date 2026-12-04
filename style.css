@@ -365,7 +365,42 @@ main {
   z-index: 3;
   box-shadow: var(--shadow);
 }
+/* CATEGORY DISCOVERY POINTER — DESKTOP AND MOBILE */
+.category-scroll-hint {
+  order: -1;
+  flex: 0 0 100%;
+  width: 100%;
+  min-height: 40px;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 5px 12px 10px;
+  color: var(--gold) !important;
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
 
+.category-scroll-hint i {
+  display: inline-block !important;
+  color: var(--gold) !important;
+  font-size: 26px;
+  animation: categoryArrowMove 1s infinite ease-in-out;
+}
+
+@keyframes categoryArrowMove {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
 .category {
   display: flex;
   flex-direction: column;
@@ -4631,5 +4666,102 @@ footer > small {
   .loader-logo,
   .loader-progress-bar {
     animation: none;
+  }
+}
+/* CATEGORY DISCOVERY POINTER */
+.category-scroll-hint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 15px 15px;
+  color: #d8ae50;
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.category-scroll-hint i {
+  font-size: 23px;
+  animation: categoryArrowMove 1s infinite ease-in-out;
+}
+
+@keyframes categoryArrowMove {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+/* PREMIUM CATEGORY POINTER — INSIDE THE SCROLLER */
+
+#competition-categories {
+  position: relative;
+}
+
+#competition-categories > .category-scroll-hint {
+  position: sticky !important;
+  right: 8px !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  margin: 0 8px 0 auto !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+
+  width: max-content !important;
+  min-height: 0 !important;
+  padding: 9px 13px !important;
+
+  background: rgba(245, 184, 46, 0.12) !important;
+  border: 1px solid rgba(245, 184, 46, 0.55) !important;
+  border-radius: 30px !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+
+  box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
+
+  color: #fff !important;
+  font-family: 'Oswald', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 1.1px !important;
+
+  white-space: nowrap !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+#competition-categories > .category-scroll-hint span {
+  color: #fff !important;
+}
+
+#competition-categories > .category-scroll-hint i {
+  display: inline-block !important;
+  color: #f5b82e !important;
+  font-size: 19px !important;
+  animation: categoryArrowMove 1s infinite ease-in-out !important;
+}
+
+@media (max-width: 600px) {
+  #competition-categories > .category-scroll-hint {
+    gap: 6px !important;
+    padding: 7px 10px !important;
+    font-size: 9px !important;
+  }
+
+  #competition-categories > .category-scroll-hint i {
+    font-size: 16px !important;
   }
 }
