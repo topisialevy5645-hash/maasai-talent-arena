@@ -878,6 +878,72 @@
 
 
 
+<!-- EVENT TICKET CHECKOUT MODAL -->
+<div class="table-enquiry-modal" id="eventCheckoutModal">
+
+  <div class="table-enquiry-box">
+
+    <button type="button" class="close-table-enquiry" id="closeEventCheckout">
+      &times;
+    </button>
+
+    <div class="booking-eyebrow">MAASAI TALENT ARENA · 2027</div>
+
+    <h2>Complete Your <span>Booking</span></h2>
+
+    <p class="table-enquiry-subtitle">
+      Enter your details to receive your M-Pesa payment request.
+    </p>
+
+    <div class="reservation-reference-card">
+      <span>YOUR TICKET SELECTION</span>
+      <strong id="checkoutTicketName">Regular Ticket</strong>
+      <span id="checkoutTicketQuantity">1 Ticket</span>
+      <strong id="checkoutTicketTotal">KSh 1,000</strong>
+    </div>
+
+    <form id="eventCheckoutForm">
+
+      <div class="enquiry-field">
+        <label for="eventCustomerName">FULL NAME</label>
+        <input
+          type="text"
+          id="eventCustomerName"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+        >
+      </div>
+
+      <div class="enquiry-field">
+        <label for="eventCustomerPhone">M-PESA PHONE NUMBER</label>
+        <input
+          type="tel"
+          id="eventCustomerPhone"
+          placeholder="07XX XXX XXX"
+          autocomplete="tel"
+          required
+        >
+      </div>
+
+      <button type="submit" class="submit-table-enquiry" id="eventCheckoutPay">
+        <i class="fas fa-mobile-alt"></i>
+        PAY WITH M-PESA
+      </button>
+
+      <p id="eventCheckoutFeedback" class="modal-feedback"></p>
+
+    </form>
+
+    <p class="table-enquiry-note">
+      Your ticket will only be issued after your payment has been verified.
+    </p>
+
+  </div>
+
+</div>
+<!-- END EVENT TICKET CHECKOUT MODAL -->
+
 <!-- VOTING MODAL -->
 
 <div class="modal-backdrop" id="voteModal" aria-hidden="true">

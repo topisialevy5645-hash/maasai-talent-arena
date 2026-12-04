@@ -1,0 +1,914 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090d">
+
+  <title>MPCA 2027 | Ticket Scanner</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    
+    * {
+      box-sizing: border-box;
+    }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 15px;
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(198, 155, 67, 0.13),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 90% 85%,
+      rgba(130, 20, 35, 0.13),
+      transparent 40%
+    ),
+    #09090d;
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+letter-spacing: 0.2px;
+}
+
+    .container {
+  width: 100%;
+  max-width: 480px;
+  margin: 35px auto;
+  padding: 25px;
+  background: linear-gradient(
+    145deg,
+    rgba(35, 33, 43, 0.88),
+    rgba(13, 13, 20, 0.94)
+  );
+  border: 1px solid rgba(240, 198, 108, 0.22);
+  border-radius: 20px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+#loginSection,
+#scannerSection {
+  animation: dashboardEnter 0.4s ease-out;
+}
+
+@keyframes dashboardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+   h1 {
+  text-align: center;
+  font-family: 'Oswald', sans-serif;
+  color: #f5d68d;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin: 5px 0 8px;
+  text-shadow: 0 0 25px rgba(240, 198, 108, 0.20);
+}
+h1 span {
+  color: #fff;
+  display: inline-block;
+  text-shadow:
+    0 0 12px rgba(245, 214, 141, 0.45),
+    0 0 28px rgba(198, 155, 67, 0.2);
+}
+.subtitle {
+  text-align: center;
+  color: #c5a96b;
+  margin-bottom: 30px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.brand-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 30px;
+}
+
+.brand-divider span {
+  width: 35px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c69b43);
+}
+
+.brand-divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.brand-divider small {
+  color: #e4c783;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+h3.gold {
+  font-family: 'Oswald', sans-serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #f5d68d;
+  border-bottom: 1px solid rgba(240, 198, 108, 0.2);
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+#staffInfo {
+  color: #c8b991;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+   input {
+  width: 100%;
+  padding: 15px 16px;
+  margin: 9px 0;
+  background: rgba(255, 255, 255, 0.045);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  outline: none;
+  font-size: 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+input::placeholder {
+  color: #92909a;
+}
+
+input:focus {
+  border-color: rgba(240, 198, 108, 0.8);
+  box-shadow:
+    0 0 0 3px rgba(240, 198, 108, 0.10),
+    0 0 18px rgba(240, 198, 108, 0.10);
+}
+input:hover {
+  border-color: rgba(245, 214, 141, 0.4);
+}
+
+input:focus::placeholder {
+  color: #d4b66f;
+}
+button {
+  position: relative;
+  width: 100%;
+  padding: 17px 20px;
+  margin-top: 14px;
+  border: 1px solid rgba(245, 214, 141, 0.55);
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(245, 214, 141, 0.23),
+    rgba(198, 155, 67, 0.08)
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f5d68d;
+  font-family: 'Oswald', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  transition: all 0.25s ease;
+}
+
+button:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 214, 141, 0.4),
+    rgba(198, 155, 67, 0.2)
+  );
+  border-color: #f5d68d;
+  box-shadow: 0 10px 35px rgba(198, 155, 67, 0.2);
+  transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.secondary {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0.025)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  color: #e7e2d8;
+}
+
+.secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(245, 214, 141, 0.45);
+  color: #f5d68d;
+}
+
+#scanAnotherButton {
+  max-width: 300px;
+  margin-top: 25px;
+  padding: 17px;
+  background: linear-gradient(135deg, #ffe8ac, #c69b43);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  color: #100d08;
+  font-family: 'Oswald', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  box-shadow: 0 10px 30px rgba(198, 155, 67, 0.28);
+}
+
+#scanAnotherButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fff0c9, #e0b75f);
+  color: #100d08;
+}
+
+#scannerStage {
+  position: relative;
+  width: 100%;
+  min-height: 340px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #050507;
+  border: 1px solid rgba(245, 214, 141, 0.4);
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.35),
+    0 0 25px rgba(198, 155, 67, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#scanner {
+  width: 100%;
+  min-height: 340px;
+  overflow: hidden;
+}
+
+#scanner video {
+  width: 100% !important;
+  object-fit: cover !important;
+}
+
+.scan-result {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(35, 130, 75, 0.35),
+      rgba(5, 15, 10, 0.97)
+    );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: resultAppear 0.35s ease-out;
+}
+
+.scan-result.error {
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(190, 35, 50, 0.35),
+      rgba(20, 5, 9, 0.97)
+    );
+}
+
+.scan-result.success {
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(35, 130, 75, 0.35),
+      rgba(5, 15, 10, 0.97)
+    );
+}
+
+.scan-result-icon {
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #65e69a;
+  border-radius: 50%;
+  color: #65e69a;
+  font-size: 76px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 22px;
+  box-shadow:
+    0 0 20px rgba(70, 230, 145, 0.35),
+    inset 0 0 20px rgba(70, 230, 145, 0.10);
+}
+
+.scan-result.error .scan-result-icon {
+  border-color: #ff6475;
+  color: #ff6475;
+  box-shadow:
+    0 0 20px rgba(255, 70, 90, 0.35),
+    inset 0 0 20px rgba(255, 70, 90, 0.10);
+}
+
+.scan-result h2 {
+  font-family: 'Oswald', sans-serif;
+  color: #fff;
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.5);
+}
+
+.scan-result p {
+  color: rgba(255, 255, 255, 0.92);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  max-width: 320px;
+}
+
+@keyframes resultAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+#message {
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 14px;
+  text-align: center;
+  background: linear-gradient(
+    135deg,
+    rgba(245, 214, 141, 0.09),
+    rgba(255, 255, 255, 0.025)
+  );
+  border: 1px solid rgba(245, 214, 141, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #f5dca7;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+    .hidden {
+      display: none !important;
+    }
+
+    .gold {
+      color: #e5bd63;
+    }
+
+    .small {
+  color: #aaa18e;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 1.2px;
+  line-height: 1.8;
+  margin-top: 18px;
+  text-transform: uppercase;
+}
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>MPCA <span>2027</span></h1>
+<p class="subtitle">MAASAI PEOPLE'S CHOICE AWARDS</p>
+<div class="brand-divider">
+  <span></span>
+  <small>OFFICIAL ADMISSION CONTROL</small>
+  <span></span>
+</div>
+
+    <!-- STAFF LOGIN -->
+    <div id="loginSection">
+
+      <h3 class="gold">STAFF ACCESS</h3>
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Staff email"
+        autocomplete="username"
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        autocomplete="current-password"
+      >
+
+      <button id="loginButton" onclick="staffLogin()">
+        LOGIN
+      </button>
+
+      <div id="loginMessage" class="small"></div>
+
+    </div>
+
+    <!-- SCANNER SECTION -->
+    <div id="scannerSection" class="hidden">
+
+      <h3 class="gold">ADMISSION CONTROL</h3>
+
+      <p id="staffInfo" class="small"></p>
+
+      <button onclick="startScanner()" id="startButton">
+  START CAMERA SCANNER
+</button>
+
+<div id="scannerStage">
+
+  <div id="scanner"></div>
+
+  <!-- FULL CAMERA RESULT SCREEN -->
+  <div id="scanResultScreen" class="scan-result hidden">
+
+    <div id="scanResultIcon" class="scan-result-icon">
+      ✓
+    </div>
+
+    <h2 id="scanResultTitle">TICKET VERIFIED</h2>
+
+    <p id="scanResultReason">
+      Admission accepted.
+    </p>
+
+    <button
+      id="scanAnotherButton"
+      onclick="startScanner()"
+    >
+      SCAN ANOTHER TICKET
+    </button>
+
+  </div>
+
+</div>
+
+<div id="message">
+  Ready to scan an event ticket.
+</div>
+
+<button class="secondary" onclick="stopScanner()">
+  STOP CAMERA
+</button>
+
+      <button class="secondary" onclick="staffLogout()">
+        LOG OUT
+      </button>
+
+    </div>
+
+    <p class="small">
+      MAASAI PEOPLE'S CHOICE AWARDS 2027<br>
+DISCOVER · CELEBRATE · EMPOWER<br>
+OFFICIAL AUTHORIZED PERSONNEL ONLY
+    </p>
+
+  </div>
+
+<script>
+  // ==========================================
+  // CONFIGURATION
+  // ==========================================
+
+  const SUPABASE_URL =
+    "https://tvqzvpzutpdbmqdjkeod.supabase.co";
+
+  // Replace this with your Supabase PUBLIC / ANON key.
+  // Never put your Supabase secret or service-role key here.
+  const SUPABASE_PUBLIC_KEY = "sb_publishable_ys3lKqgZ20XYxnU8mVhxTg_eyCnxbvP";
+
+  const WORKER_URL =
+    "https://floral-snowflake-eb6c.topisialevy5645.workers.dev";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLIC_KEY
+  );
+
+  let html5QrCode = null;
+  let processingScan = false;
+
+  // ==========================================
+  // STAFF LOGIN
+  // ==========================================
+
+  async function staffLogin() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+
+    if (!email || !password) {
+      message.textContent = "Enter your email and password.";
+      return;
+    }
+
+    if (
+      SUPABASE_PUBLIC_KEY ===
+      "PASTE_YOUR_SUPABASE_PUBLIC_KEY_HERE"
+    ) {
+      message.textContent = "Add your Supabase public key first.";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Signing in...";
+
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      document.getElementById("loginSection")
+        .classList.add("hidden");
+
+      document.getElementById("scannerSection")
+        .classList.remove("hidden");
+
+      document.getElementById("staffInfo").textContent =
+        "Logged in as: " + (data.user.email || "Authorized Staff");
+
+      showMessage("Login successful. Ready to scan tickets.");
+
+    } catch (error) {
+      message.textContent = error.message || "Login failed.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // ==========================================
+  // START QR CAMERA
+  // ==========================================
+async function startScanner() {
+
+  const startButton =
+    document.getElementById("startButton");
+
+  const resultScreen =
+    document.getElementById("scanResultScreen");
+
+  try {
+
+    processingScan = false;
+
+    resultScreen.classList.add("hidden");
+
+    startButton.disabled = true;
+
+    if (!html5QrCode) {
+      html5QrCode = new Html5Qrcode("scanner");
+    }
+
+    await html5QrCode.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+      },
+
+      async (decodedText) => {
+
+        if (processingScan) return;
+
+        // PREVENT THE SAME QR FROM BEING READ AGAIN
+        processingScan = true;
+
+        startButton.classList.add("hidden");
+
+        // STOP CAMERA IMMEDIATELY AFTER CAPTURE
+        try {
+          if (html5QrCode.isScanning) {
+            await html5QrCode.stop();
+          }
+        } catch (stopError) {
+          console.error("Camera pause error:", stopError);
+        }
+
+        // VERIFY THE CAPTURED TICKET
+        await verifyTicket(decodedText);
+
+      },
+
+      () => {}
+
+    );
+
+    startButton.classList.add("hidden");
+
+    showMessage("Camera active. Point it at a ticket QR code.");
+
+  } catch (error) {
+
+    showMessage("Camera error: " + error.message, "error");
+
+    startButton.classList.remove("hidden");
+    startButton.disabled = false;
+
+  }
+
+}
+  // ==========================================
+  // VERIFY TICKET WITH CLOUDFLARE WORKER
+  // ==========================================
+async function verifyTicket(qrToken) {
+
+  showMessage("Verifying ticket. Please wait...");
+
+  try {
+
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error(
+        "Your staff session has expired. Please log in again."
+      );
+    }
+
+    const response = await fetch(
+      WORKER_URL + "/api/event-tickets/scan",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization":
+            "Bearer " + sessionData.session.access_token
+        },
+        body: JSON.stringify({
+          token: qrToken,
+          scanned_by: sessionData.session.user.email
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    // READ THE WORKER'S VERIFICATION RESULT
+    const scanStatus = String(
+      result.scan_result ||
+      result.status ||
+      result.result ||
+      result.code ||
+      ""
+    ).toLowerCase();
+
+    const reason = String(
+      result.message || "Ticket verification failed."
+    );
+
+    // REJECT ALREADY USED TICKETS
+    if (
+      scanStatus.includes("already_redeemed") ||
+      /already redeemed|already used|previously scanned/i.test(reason)
+    ) {
+
+      showScanResult(
+        false,
+        "TICKET ALREADY USED",
+        reason
+      );
+
+      return;
+    }
+
+    // REJECT VOID TICKETS
+    if (
+      scanStatus.includes("void") ||
+      /\bvoid\b/i.test(reason)
+    ) {
+
+      showScanResult(
+        false,
+        "TICKET VOID",
+        reason
+      );
+
+      return;
+    }
+
+    // REJECT INVALID TICKETS
+    if (
+      scanStatus.includes("invalid") ||
+      /invalid ticket|ticket not found/i.test(reason)
+    ) {
+
+      showScanResult(
+        false,
+        "INVALID TICKET",
+        reason
+      );
+
+      return;
+    }
+
+    // ACCEPT ONLY A SUCCESSFUL VERIFICATION
+    if (
+      response.ok &&
+      result.success === true
+    ) {
+
+      showScanResult(
+        true,
+        "TICKET VERIFIED",
+        result.message || "Admission accepted. Welcome!"
+      );
+
+      return;
+    }
+
+    // ALL OTHER RESPONSES ARE REJECTIONS
+    showScanResult(
+      false,
+      "TICKET NOT VERIFIED",
+      reason
+    );
+
+  } catch (error) {
+
+    showScanResult(
+      false,
+      "VERIFICATION ERROR",
+      error.message || "Unable to verify ticket."
+    );
+
+  }
+
+}
+// ==========================================
+// DISPLAY FULL-SCREEN SCAN RESULT
+// ==========================================
+
+function showScanResult(success, title, reason) {
+
+  const screen =
+    document.getElementById("scanResultScreen");
+
+  const icon =
+    document.getElementById("scanResultIcon");
+
+  const heading =
+    document.getElementById("scanResultTitle");
+
+  const message =
+    document.getElementById("scanResultReason");
+
+  screen.classList.remove("hidden", "success", "error");
+
+  screen.classList.add(
+    success ? "success" : "error"
+  );
+
+  icon.textContent = success ? "✓" : "✕";
+
+  heading.textContent = title;
+
+  message.textContent = reason;
+
+  document.getElementById("scanAnotherButton")
+    .classList.remove("hidden");
+
+  showMessage(
+    success
+      ? "Ticket verification successful."
+      : "Ticket was not accepted.",
+    success ? "success" : "error"
+  );
+
+}
+  // ==========================================
+  // STOP CAMERA
+  // ==========================================
+async function stopScanner() {
+
+  if (html5QrCode && html5QrCode.isScanning) {
+
+    try {
+      await html5QrCode.stop();
+    } catch (error) {
+      console.error("Camera stop error:", error);
+    }
+
+  }
+
+  processingScan = false;
+
+  document.getElementById("scanResultScreen")
+    .classList.add("hidden");
+
+  const startButton =
+    document.getElementById("startButton");
+
+  startButton.classList.remove("hidden");
+  startButton.disabled = false;
+
+  showMessage("Camera stopped.");
+
+}
+
+  // ==========================================
+  // DISPLAY RESULT
+  // ==========================================
+
+  function showMessage(text, type) {
+    const box = document.getElementById("message");
+
+    box.textContent = text;
+    box.style.background =
+      type === "success" ? "#123d27" :
+      type === "error" ? "#481d25" :
+      "#292832";
+  }
+
+  // ==========================================
+  // LOG OUT
+  // ==========================================
+
+  async function staffLogout() {
+    await stopScanner();
+
+    await supabaseClient.auth.signOut();
+
+    document.getElementById("scannerSection")
+      .classList.add("hidden");
+
+    document.getElementById("loginSection")
+      .classList.remove("hidden");
+
+    document.getElementById("password").value = "";
+
+    document.getElementById("loginMessage").textContent =
+      "You have logged out.";
+  }
+</script>
+
+</body>
+</html>

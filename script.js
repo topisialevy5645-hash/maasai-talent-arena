@@ -907,18 +907,45 @@ function renderTicketSummary() {
     }
   };
 
-  // Continue booking
-  document.getElementById("continueTicketBooking").onclick = () => {
-    alert(
-      `Booking Summary\n\n` +
-      `Ticket: ${selectedEventTicket}\n` +
-      `Quantity: ${selectedEventQuantity}\n` +
-      `Price per ticket: KSh ${formatTicketMoney(unitPrice)}\n` +
-      `Total: KSh ${formatTicketMoney(totalPrice)}\n\n` +
-      `Checkout integration will be connected here.`
-    );
-  };
+ document.getElementById("continueTicketBooking").onclick = () => {
+
+  document.getElementById("checkoutTicketName").textContent =
+    `${selectedEventTicket} Ticket`;
+
+  document.getElementById("checkoutTicketQuantity").textContent =
+    `${selectedEventQuantity} Ticket${selectedEventQuantity > 1 ? "s" : ""}`;
+
+  document.getElementById("checkoutTicketTotal").textContent =
+    `KSh ${formatTicketMoney(totalPrice)}`;
+
+  document.getElementById("eventCheckoutFeedback").textContent = "";
+
+  document.getElementById("eventCheckoutForm").reset();
+
+  document.getElementById("eventCheckoutModal").classList.add("active");
+
+};
 }
+// EVENT CHECKOUT MODAL CONTROLS
+
+const eventCheckoutModal = document.getElementById("eventCheckoutModal");
+const closeEventCheckout = document.getElementById("closeEventCheckout");
+
+closeEventCheckout.addEventListener("click", () => {
+  eventCheckoutModal.classList.remove("active");
+});
+
+eventCheckoutModal.addEventListener("click", (event) => {
+  if (event.target === eventCheckoutModal) {
+    eventCheckoutModal.classList.remove("active");
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    eventCheckoutModal.classList.remove("active");
+  }
+});
 /* ==========================================
    TABLE BOOKING ENQUIRY MODAL
 ========================================== */
@@ -1403,3 +1430,711 @@ function displayHallOfFame() {
 displayHallOfFame();
 
 /* ============== END HALL OF FAME DISPLAY ============== */
+
+/* ==========================================
+   EVENT TICKET CHECKOUT — M-PESA PAYMENT
+========================================== */
+
+const eventCheckoutForm =
+  document.getElementById("eventCheckoutForm");
+
+const eventCheckoutPay =
+  document.getElementById("eventCheckoutPay");
+
+const eventCheckoutFeedback =
+  document.getElementById("eventCheckoutFeedback");
+
+const eventCustomerName =
+  document.getElementById("eventCustomerName");
+
+const eventCustomerPhone =
+  document.getElementById("eventCustomerPhone");
+
+const EVENT_TICKET_API =
+  "https://floral-snowflake-eb6c.topisialevy5645.workers.dev/api/event-tickets";
+
+let ticketQRCodeLibraryLoaded = false;
+
+// LOAD QR CODE LIBRARY
+async function loadTicketQRCodeLibrary() {
+  if (window.QRCode) {
+    ticketQRCodeLibraryLoaded = true;
+    return;
+  }
+
+  if (!ticketQRCodeLibraryLoaded) {
+    ticketQRCodeLibraryLoaded = true;
+
+    const script = document.createElement("script");
+    script.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+
+    document.head.appendChild(script);
+
+    await new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = () => {
+        ticketQRCodeLibraryLoaded = false;
+        reject(new Error("Could not load QR ticket generator."));
+      };
+    });
+  }
+}
+// LOAD PREMIUM PDF TICKET GENERATOR
+function loadTicketPDFLibrary() {
+  return new Promise((resolve, reject) => {
+
+    if (window.jspdf && window.jspdf.jsPDF) {
+      resolve(window.jspdf.jsPDF);
+      return;
+    }
+
+    const script = document.createElement("script");
+
+    script.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+
+    script.onload = () => {
+      if (window.jspdf && window.jspdf.jsPDF) {
+        resolve(window.jspdf.jsPDF);
+      } else {
+        reject(new Error("PDF generator could not be loaded."));
+      }
+    };
+
+    script.onerror = () =>
+      reject(new Error("Could not load the PDF ticket generator."));
+
+    document.head.appendChild(script);
+  });
+}
+
+
+// DISPLAY VERIFIED GOLDEN TICKETS
+async function displayVerifiedEventTickets(result) {
+
+  await loadTicketQRCodeLibrary();
+
+  let ticketResults =
+    document.getElementById("eventTicketResults");
+
+  if (!ticketResults) {
+    ticketResults = document.createElement("div");
+    ticketResults.id = "eventTicketResults";
+
+    eventCheckoutModal
+      .querySelector(".table-enquiry-box")
+      .appendChild(ticketResults);
+  }
+
+  ticketResults.innerHTML = `
+    <div style="
+      margin-top:22px;
+      padding:20px;
+      background:#09090d;
+      border:1px solid #c99a3b;
+      border-radius:16px;
+      color:#fff;
+      box-shadow:0 8px 30px rgba(0,0,0,.4);
+    ">
+
+      <div style="
+        text-align:center;
+        margin-bottom:20px;
+      ">
+
+        <div style="
+          display:inline-block;
+          padding:8px 17px;
+          border:1px solid #d8ad52;
+          border-radius:30px;
+          color:#f4cf78;
+          background:rgba(212,166,72,.12);
+          font-size:11px;
+          font-weight:800;
+          letter-spacing:2px;
+        ">
+          ✓ VERIFIED TICKET
+        </div>
+
+        <h3 style="
+          color:#f0c66c;
+          font-family:Georgia,serif;
+          font-size:22px;
+          margin:17px 0 5px;
+          letter-spacing:1px;
+        ">
+          MAASAI TALENT ARENA
+        </h3>
+
+        <p style="
+          color:#c9a45a;
+          font-size:11px;
+          letter-spacing:2px;
+          margin:0;
+        ">
+          MAASAI PEOPLE'S CHOICE AWARDS 2027
+        </p>
+      </div>
+
+      <div style="
+        height:1px;
+        background:linear-gradient(to right,transparent,#c99a3b,transparent);
+        margin-bottom:15px;
+      "></div>
+
+
+      <div id="eventTicketQRCodeList"></div>
+
+    </div>
+  `;
+
+  const qrList =
+    document.getElementById("eventTicketQRCodeList");
+
+  const customerName =
+    result.booking.customer_name || "Valued Guest";
+
+  const receipt =
+    result.booking.mpesa_receipt_number || "Verified";
+
+  result.tickets.forEach(ticket => {
+
+    const ticketCard = document.createElement("div");
+
+    ticketCard.style.cssText = `
+      margin-top:20px;
+      padding:20px 14px;
+      background:linear-gradient(145deg,#242019,#111116 65%);
+      border:1px solid #b88b35;
+      border-radius:14px;
+      text-align:center;
+    `;
+
+    const ticketTitle = document.createElement("div");
+
+    ticketTitle.textContent = "GOLDEN ADMISSION TICKET";
+
+    ticketTitle.style.cssText = `
+      color:#e9bd62;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:2px;
+      margin-bottom:12px;
+    `;
+
+    const heading = document.createElement("h3");
+
+    heading.textContent =
+      `${ticket.ticket_type} — Ticket ${ticket.ticket_number}`;
+
+    heading.style.cssText = `
+      color:#fff;
+      font-family:Georgia,serif;
+      font-size:18px;
+      margin:8px 0;
+    `;
+
+    const holder = document.createElement("p");
+
+    holder.textContent = customerName;
+
+    holder.style.cssText = `
+      color:#e5c477;
+      font-size:14px;
+      font-weight:700;
+      margin:10px 0;
+    `;
+
+    const qrContainer = document.createElement("div");
+
+    qrContainer.style.cssText = `
+      display:flex;
+      justify-content:center;
+      margin:16px auto;
+      padding:12px;
+      background:white;
+      width:max-content;
+      border-radius:8px;
+    `;
+
+    const downloadButton = document.createElement("button");
+
+    downloadButton.type = "button";
+    downloadButton.textContent =
+      "↓ DOWNLOAD GOLDEN TICKET (PDF)";
+
+    downloadButton.style.cssText = `
+      display:block;
+      width:100%;
+      padding:14px 10px;
+      margin-top:15px;
+      background:linear-gradient(135deg,#f4d17e,#b7832d);
+      color:#17120a;
+      border:0;
+      border-radius:8px;
+      font-weight:900;
+      font-size:12px;
+      letter-spacing:1px;
+      cursor:pointer;
+    `;
+
+    ticketCard.appendChild(ticketTitle);
+    ticketCard.appendChild(heading);
+    ticketCard.appendChild(holder);
+    ticketCard.appendChild(qrContainer);
+
+// DOWNLOAD INSTRUCTION BELOW QR CODE
+const downloadInstruction = document.createElement("p");
+
+downloadInstruction.textContent =
+  "CLICK BELOW TO DOWNLOAD YOUR TICKET";
+
+downloadInstruction.style.cssText = `
+  color:#f0c66c;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  margin:12px 0;
+`;
+
+ticketCard.appendChild(downloadInstruction);
+ticketCard.appendChild(downloadButton);
+
+    qrList.appendChild(ticketCard);
+
+    // QR CONTAINS THE ORIGINAL SCANNER TOKEN
+    new QRCode(qrContainer, {
+      text: ticket.qr_token,
+      width: 200,
+      height: 200,
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    // DOWNLOAD INDIVIDUAL GOLDEN TICKET
+    downloadButton.addEventListener("click", async () => {
+
+      try {
+
+        downloadButton.disabled = true;
+        downloadButton.textContent = "PREPARING YOUR GOLDEN TICKET...";
+
+        const JsPDF = await loadTicketPDFLibrary();
+
+        const qrImage =
+          qrContainer.querySelector("canvas") ||
+          qrContainer.querySelector("img");
+
+        if (!qrImage) {
+          throw new Error("Ticket QR code is not ready. Please try again.");
+        }
+
+        const qrData =
+          qrImage.tagName === "CANVAS"
+            ? qrImage.toDataURL("image/png")
+            : qrImage.src;
+
+        const pdf = new JsPDF({
+  orientation: "landscape",
+  unit: "mm",
+  format: [160, 90]
+});
+
+    
+// PREMIUM GOLDEN ENTRY PASS — PDF DESIGN
+
+// Main background
+pdf.setFillColor(9, 9, 13);
+pdf.rect(0, 0, 160, 90, "F");
+
+// Outer gold frame
+pdf.setDrawColor(205, 158, 65);
+pdf.setLineWidth(1.3);
+pdf.roundedRect(3, 3, 154, 84, 3, 3, "S");
+
+// Inner frame
+pdf.setDrawColor(105, 78, 37);
+pdf.setLineWidth(0.4);
+pdf.roundedRect(6, 6, 148, 78, 2, 2, "S");
+
+// Top gold accent
+pdf.setFillColor(205, 158, 65);
+pdf.rect(8, 8, 144, 1.5, "F");
+
+// Brand heading
+pdf.setTextColor(245, 205, 119);
+pdf.setFont("helvetica", "bold");
+pdf.setFontSize(15);
+pdf.text("MAASAI TALENT ARENA", 12, 19);
+
+pdf.setTextColor(225, 225, 225);
+pdf.setFontSize(7);
+pdf.text("MAASAI PEOPLE'S CHOICE AWARDS 2027", 12, 25);
+
+// Verified status
+pdf.setFillColor(36, 83, 57);
+pdf.roundedRect(12, 30, 43, 8, 2, 2, "F");
+
+pdf.setTextColor(225, 255, 232);
+pdf.setFontSize(7);
+pdf.text("VERIFIED ENTRY", 33.5, 35.3, {
+  align: "center"
+});
+
+// Ticket type
+pdf.setTextColor(245, 205, 119);
+pdf.setFontSize(13);
+pdf.setFont("helvetica", "bold");
+pdf.text(String(ticket.ticket_type || "EVENT TICKET"), 12, 48, {
+  maxWidth: 88
+});
+
+// Holder details
+pdf.setTextColor(225, 225, 225);
+pdf.setFont("helvetica", "normal");
+pdf.setFontSize(7);
+pdf.text("TICKET HOLDER", 12, 57);
+
+pdf.setTextColor(255, 255, 255);
+pdf.setFont("helvetica", "bold");
+pdf.setFontSize(10);
+pdf.text(
+  String(result.booking.customer_name || "Guest").substring(0, 38),
+  12,
+  63,
+  { maxWidth: 88 }
+);
+
+// Ticket number and receipt
+pdf.setTextColor(245, 205, 119);
+pdf.setFontSize(7);
+pdf.text("TICKET NUMBER", 12, 71);
+
+pdf.setTextColor(255, 255, 255);
+pdf.setFontSize(8);
+pdf.text(String(ticket.ticket_number), 12, 76);
+
+pdf.setTextColor(245, 205, 119);
+pdf.setFontSize(7);
+pdf.text("M-PESA RECEIPT", 57, 71);
+
+pdf.setTextColor(255, 255, 255);
+pdf.setFontSize(8);
+pdf.text(
+  String(result.booking.mpesa_receipt_number || "VERIFIED"),
+  57,
+  76
+);
+
+// QR separator
+pdf.setDrawColor(145, 108, 48);
+pdf.setLineWidth(0.7);
+pdf.line(106, 12, 106, 78);
+
+// QR white scanning panel
+pdf.setFillColor(255, 255, 255);
+pdf.roundedRect(111, 14, 37, 51, 2, 2, "F");
+
+// Large original QR token
+pdf.addImage(qrData, "PNG", 113.5, 16.5, 32, 32);
+
+// Scanner instructions
+pdf.setTextColor(245, 205, 119);
+pdf.setFont("helvetica", "bold");
+pdf.setFontSize(7);
+pdf.text("SCAN FOR ENTRY", 129.5, 54, {
+  align: "center"
+});
+
+pdf.setTextColor(210, 210, 210);
+pdf.setFont("helvetica", "normal");
+pdf.setFontSize(5.5);
+pdf.text("PRESENT AT EVENT ENTRANCE", 129.5, 59, {
+  align: "center"
+});
+
+// Bottom strip
+pdf.setDrawColor(145, 108, 48);
+pdf.line(10, 80, 150, 80);
+
+pdf.setTextColor(245, 205, 119);
+pdf.setFontSize(6);
+pdf.text(
+  "DISCOVER  |  CELEBRATE  |  EMPOWER",
+  80,
+  84,
+  { align: "center" }
+);
+
+// SAVE THE ACTUAL PDF FILE
+const safeTicketNumber =
+  String(ticket.ticket_number).replace(/[^a-zA-Z0-9_-]/g, "");
+
+pdf.save(`MPCA-Golden-Ticket-${safeTicketNumber}.pdf`);
+
+// Show success only after triggering the PDF save
+downloadButton.textContent = "✓ TICKET DOWNLOADED";
+
+      } catch (error) {
+
+        alert(error.message || "Could not download your ticket.");
+
+        downloadButton.textContent =
+          "↓ DOWNLOAD GOLDEN TICKET (PDF)";
+
+      } finally {
+
+        downloadButton.disabled = false;
+
+      }
+
+    });
+
+  });
+
+  ticketResults.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+// SUBMIT EVENT TICKET CHECKOUT
+if (eventCheckoutForm) {
+
+  eventCheckoutForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (!selectedEventTicket) {
+      eventCheckoutFeedback.textContent =
+        "Please select a ticket first.";
+      return;
+    }
+
+    const customerName =
+      eventCustomerName.value.trim();
+
+    const phone =
+      eventCustomerPhone.value.trim();
+
+    if (customerName.length < 2) {
+      eventCheckoutFeedback.textContent =
+        "Please enter your full name.";
+      return;
+    }
+
+    if (!/^(?:(?:07|01)\d{8}|254[71]\d{8})$/.test(phone)) {
+      eventCheckoutFeedback.textContent =
+        "Enter a valid Kenyan M-Pesa number.";
+      return;
+    }
+
+    if (
+      !Number.isInteger(selectedEventQuantity) ||
+      selectedEventQuantity < 1 ||
+      selectedEventQuantity > 20
+    ) {
+      eventCheckoutFeedback.textContent =
+        "Invalid ticket quantity.";
+      return;
+    }
+
+    const oldResults =
+      document.getElementById("eventTicketResults");
+
+    if (oldResults) oldResults.remove();
+
+    const amount =
+      eventTicketPrices[selectedEventTicket] *
+      selectedEventQuantity;
+
+    eventCheckoutPay.disabled = true;
+    eventCheckoutPay.textContent = "SENDING PAYMENT REQUEST...";
+
+    eventCheckoutFeedback.textContent =
+      "Connecting to M-Pesa. Please wait...";
+
+    try {
+
+      // INITIATE TICKET PAYMENT
+      const checkoutResponse = await fetch(
+        `${EVENT_TICKET_API}/checkout`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            customer_name: customerName,
+            phone_number: phone,
+            ticket_type: selectedEventTicket,
+            quantity: selectedEventQuantity
+          })
+        }
+      );
+
+      const checkoutResult =
+        await checkoutResponse.json();
+
+      if (
+        !checkoutResponse.ok ||
+        !checkoutResult.success ||
+        !checkoutResult.booking_id ||
+        !checkoutResult.ticket_access_token
+      ) {
+        throw new Error(
+          checkoutResult.message ||
+          "Could not initiate ticket payment."
+        );
+      }
+
+      const bookingId = checkoutResult.booking_id;
+      const accessToken =
+        checkoutResult.ticket_access_token;
+
+      eventCheckoutFeedback.textContent =
+        `M-Pesa prompt sent. Pay KSh ${amount.toLocaleString("en-KE")} on your phone. Waiting for verification...`;
+
+      eventCheckoutPay.textContent =
+        "WAITING FOR PAYMENT...";
+
+      // CHECK VERIFIED PAYMENT STATUS
+      let paymentFinished = false;
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+
+        await new Promise(resolve =>
+          setTimeout(resolve, 3000)
+        );
+
+        try {
+
+          const statusResponse = await fetch(
+            `${EVENT_TICKET_API}/status`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                booking_id: bookingId,
+                ticket_access_token: accessToken
+              })
+            }
+          );
+
+          const statusResult =
+            await statusResponse.json();
+
+          if (
+            !statusResponse.ok ||
+            !statusResult.success
+          ) {
+            continue;
+          }
+
+          if (statusResult.status === "paid") {
+
+            if (
+              !Array.isArray(statusResult.tickets) ||
+              statusResult.tickets.length !== selectedEventQuantity
+            ) {
+              throw new Error(
+                "Payment is verified, but ticket retrieval is incomplete. Please check your booking again."
+              );
+            }
+
+            await displayVerifiedEventTickets(statusResult);
+
+// HIDE ALL ORIGINAL BOOKING CONTENT AFTER PAYMENT
+eventCheckoutForm.style.display = "none";
+
+const bookingBox =
+  eventCheckoutModal.querySelector(".table-enquiry-box");
+
+if (bookingBox) {
+  const eyebrow = bookingBox.querySelector(".booking-eyebrow");
+  const heading = bookingBox.querySelector("h2");
+  const subtitle = bookingBox.querySelector(".table-enquiry-subtitle");
+  const summary = bookingBox.querySelector(".reservation-reference-card");
+  const note = bookingBox.querySelector(".table-enquiry-note");
+
+  if (eyebrow) eyebrow.style.display = "none";
+  if (heading) heading.style.display = "none";
+  if (subtitle) subtitle.style.display = "none";
+  if (summary) summary.style.display = "none";
+  if (note) note.style.display = "none";
+}
+// Hide payment feedback
+eventCheckoutFeedback.style.display = "none";
+
+// Hide the ticket selection summary
+const ticketSummary =
+  eventCheckoutModal.querySelector(".reservation-reference-card");
+
+if (ticketSummary) {
+  ticketSummary.style.display = "none";
+}
+
+// Hide the payment instruction
+const checkoutSubtitle =
+  eventCheckoutModal.querySelector(".table-enquiry-subtitle");
+
+if (checkoutSubtitle) {
+  checkoutSubtitle.style.display = "none";
+}
+
+paymentFinished = true;
+break;
+          }
+
+          if (statusResult.status === "failed") {
+
+            eventCheckoutFeedback.textContent =
+              "Payment failed. No tickets have been issued. You may try again.";
+
+            paymentFinished = true;
+            break;
+          }
+
+          eventCheckoutFeedback.textContent =
+            "Payment is still pending. Please complete the M-Pesa prompt and wait for confirmation.";
+
+        } catch (statusError) {
+
+          if (
+            statusError.message.includes(
+              "Payment is verified"
+            )
+          ) {
+            throw statusError;
+          }
+
+          // Retry temporary network errors.
+        }
+      }
+
+      if (!paymentFinished) {
+        eventCheckoutFeedback.textContent =
+          "Payment is still being verified. No tickets have been displayed. Please do not pay again while this booking is pending.";
+      }
+
+    } catch (error) {
+
+      eventCheckoutFeedback.textContent =
+        error.message ||
+        "Ticket checkout failed. Please try again.";
+
+    } 
+   finally {
+  if (eventCheckoutPay.style.display !== "none") {
+    eventCheckoutPay.disabled = false;
+    eventCheckoutPay.textContent = "PAY WITH M-PESA";
+  }
+}
+
+  });
+
+}
+
+/* ============== END EVENT TICKET CHECKOUT ============== */
