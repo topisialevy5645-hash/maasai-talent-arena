@@ -2138,3 +2138,42 @@ break;
 }
 
 /* ============== END EVENT TICKET CHECKOUT ============== */
+// PREMIUM WEBSITE LOADER
+(() => {
+  const loader = document.getElementById('siteLoader');
+  if (!loader) return;
+
+  let dismissed = false;
+
+  const hideLoader = () => {
+    if (dismissed) return;
+
+    dismissed = true;
+    loader.classList.add('loader-hidden');
+
+    window.setTimeout(() => loader.remove(), 700);
+  };
+
+  // Safety fallback: never leave visitors stuck on the loader.
+  window.setTimeout(hideLoader, 5000);
+
+  const waitForHero = () => {
+    const hero = new Image();
+    hero.src = 'images-optimized/hero.webp';
+
+    if (hero.complete) {
+      hideLoader();
+    } else {
+      hero.onload = hideLoader;
+      hero.onerror = hideLoader;
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitForHero, {
+      once: true
+    });
+  } else {
+    waitForHero();
+  }
+})();
