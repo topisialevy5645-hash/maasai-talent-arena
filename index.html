@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -20,7 +20,12 @@
   href="images-optimized/hero.webp"
   fetchpriority="high"
 >
-
+<link
+  rel="preload"
+  as="image"
+  href="images-optimized/maasai-shield.webp"
+  fetchpriority="high"
+>
 <link rel="stylesheet" href="style.css">
 </head>
 
@@ -29,15 +34,18 @@
 <div id="siteLoader">
   <div class="loader-content">
 
-    <img
-      src="images-optimized/maasai-shield.webp"
-      alt="Maasai Talent Arena"
-      class="loader-logo"
-    >
+   <img
+  src="images-optimized/maasai-shield.webp"
+  alt="Maasai Talent Arena"
+  class="loader-logo"
+  loading="eager"
+  fetchpriority="high"
+  decoding="async"
+>
 
     <h2>MAASAI TALENT ARENA</h2>
 
-    <p>DISCOVER · CELEBRATE · EMPOWER</p>
+    <p>DISCOVER· CELEBRATE· EMPOWER</p>
 
     <div class="loader-progress">
       <div class="loader-progress-bar"></div>
@@ -64,12 +72,12 @@
   <span class="brand-copy">
     <strong>Maasai</strong>
     <b>Talent Arena</b>
-    <small>Discover · Celebrate · Empower</small>
+    <small>Discover· Celebrate· Empower</small>
   </span>
 </a>
 
 
-  <button class="menu-toggle" id="menuToggle">☰</button>
+  <button class="menu-toggle" id="menuToggle">â˜°</button>
 
   <nav class="main-nav" id="mainNav">
     
@@ -86,7 +94,7 @@
 
 
     <button class="nav-login" id="loginBtn">
-      ♙ &nbsp; Login / Sign Up
+     &nbsp; Login / Sign Up
     </button>
   </nav>
 
@@ -120,7 +128,7 @@
       </p>
 
       <a class="primary-btn" href="#contestants">
-        ▣ &nbsp; Vote Now <span>→</span>
+         &nbsp; Vote Now <span></span>
       </a>
 
     </div>
@@ -144,126 +152,133 @@
 
   <!-- 01: FEMALE TIKTOK CREATOR -->
   <a class="category" href="#" data-category="Best Maasai Female TikTok Creator">
-    <img class="category-image" src="images-optimized/02-female-tiktok-creator.webp" alt="Maasai female TikTok creator">
+   <img
+  class="category-image"
+  src="images-fast/02-female-tiktok-creator.webp"
+  alt="Maasai female TikTok creator"
+  loading="eager"
+  fetchpriority="high"
+  decoding="async"
+>
     <span>01</span>
     <b>Best Maasai Female TikTok Creator</b>
   </a>
 
   <!-- 02: MALE TIKTOK CREATOR -->
   <a class="category" href="#" data-category="Best Maasai Male TikTok Creator">
-    <img class="category-image" src="images-optimized/03-male-tiktok-creator.webp" alt="Maasai male TikTok creator">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/03-male-tiktok-creator.webp" alt="Maasai male TikTok creator">
     <span>02</span>
     <b>Best Maasai Male TikTok Creator</b>
   </a>
 
   <!-- 03: MAASAI MC -->
   <a class="category" href="#" data-category="Maasai MC of the Year">
-    <img class="category-image" src="images-optimized/04-maasai-mc-of-the-year.webp" alt="Maasai MC performing">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/04-maasai-mc-of-the-year.webp" alt="Maasai MC performing">
     <span>03</span>
     <b>Maasai MC of the Year</b>
   </a>
 
   <!-- 04: MALE GOSPEL ARTIST -->
   <a class="category" href="#" data-category="Best Maasai Male Gospel Artist">
-    <img class="category-image" src="images-optimized/05-male-gospel-artist.webp" alt="Maasai male gospel artist">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/05-male-gospel-artist.webp" alt="Maasai male gospel artist">
     <span>04</span>
     <b>Best Maasai Male Gospel Artist</b>
   </a>
 
   <!-- 05: FEMALE GOSPEL ARTIST -->
   <a class="category" href="#" data-category="Best Maasai Female Gospel Artist">
-    <img class="category-image" src="images-optimized/06-female-gospel-artist.webp" alt="Maasai female gospel artist">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/06-female-gospel-artist.webp" alt="Maasai female gospel artist">
     <span>05</span>
     <b>Best Maasai Female Gospel Artist</b>
   </a>
 
   <!-- 06: OSING'OLIO LOONG'ISHU ARTIST -->
-  <a class="category" href="#" data-category="Best Osing’olio Loong’ishu Artist">
-    <img class="category-image" src="images-optimized/01-osingolio-loongishu-artist.webp" alt="Maasai traditional Osing'olio Loong'ishu singer">
+  <a class="category" href="#" data-category="Best Osingâ€™olio Loongâ€™ishu Artist">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/01-osingolio-loongishu-artist.webp" alt="Maasai traditional Osing'olio Loong'ishu singer">
     <span>06</span>
-    <b>Best Osing’olio Loong’ishu Artist</b>
+    <b>Best Osing'olio Loong'ishu Artist</b>
   </a>
 
   <!-- 07: COMEDIAN -->
   <a class="category" href="#" data-category="Maasai Comedian of the Year">
-    <img class="category-image" src="images-optimized/07-maasai-comedian.webp" alt="Maasai comedian performing">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/07-maasai-comedian.webp" alt="Maasai comedian performing">
     <span>07</span>
     <b>Maasai Comedian of the Year</b>
   </a>
 
   <!-- 08: SECULAR MUSIC ARTIST -->
   <a class="category" href="#" data-category="Best Maasai Secular Music Artist">
-    <img class="category-image" src="images-optimized/08-maasai-secular-music-artist.webp" alt="Maasai secular music artist performing">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/08-maasai-secular-music-artist.webp" alt="Maasai secular music artist performing">
     <span>08</span>
     <b>Best Maasai Secular Music Artist</b>
   </a>
 
   <!-- 09: DIGITAL CONTENT CREATOR -->
   <a class="category" href="#" data-category="Maasai Digital Content Creator of the Year">
-    <img class="category-image" src="images-optimized/09-maasai-digital-content-creator.webp" alt="Maasai digital content creator">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/09-maasai-digital-content-creator.webp" alt="Maasai digital content creator">
     <span>09</span>
     <b>Maasai Digital Content Creator of the Year</b>
   </a>
 
   <!-- 10: DJ -->
   <a class="category" href="#" data-category="Maasai DJ of the Year">
-    <img class="category-image" src="images-optimized/10-maasai-dj-of-the-year.webp" alt="Maasai DJ performing">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/10-maasai-dj-of-the-year.webp" alt="Maasai DJ performing">
     <span>10</span>
     <b>Maasai DJ of the Year</b>
   </a>
 
   <!-- 11: BREAKTHROUGH ARTIST -->
   <a class="category" href="#" data-category="Maasai Breakthrough Artist of the Year">
-    <img class="category-image" src="images-optimized/11-maasai-breakthrough-artist.webp" alt="Emerging Maasai breakthrough artist">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/11-maasai-breakthrough-artist.webp" alt="Emerging Maasai breakthrough artist">
     <span>11</span>
     <b>Maasai Breakthrough Artist of the Year</b>
   </a>
 
   <!-- 12: DANCER -->
   <a class="category" href="#" data-category="Maasai Dancer of the Year">
-    <img class="category-image" src="images-optimized/12-maasai-dancer-of-the-year.webp" alt="Maasai traditional dancer">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/12-maasai-dancer-of-the-year.webp" alt="Maasai traditional dancer">
     <span>12</span>
     <b>Maasai Dancer of the Year</b>
   </a>
 
   <!-- 13: MALE MODEL -->
   <a class="category" href="#" data-category="Maasai Male Model of the Year">
-    <img class="category-image" src="images-optimized/13-maasai-male-model-of-the-year.webp" alt="Maasai male fashion model">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/13-maasai-male-model-of-the-year.webp" alt="Maasai male fashion model">
     <span>13</span>
     <b>Maasai Male Model of the Year</b>
   </a>
 
   <!-- 14: FEMALE MODEL -->
   <a class="category" href="#" data-category="Maasai Female Model of the Year">
-    <img class="category-image" src="images-optimized/14-maasai-female-model-of-the-year.webp" alt="Maasai female fashion model">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/14-maasai-female-model-of-the-year.webp" alt="Maasai female fashion model">
     <span>14</span>
     <b>Maasai Female Model of the Year</b>
   </a>
 
   <!-- 15: MISS NAROK -->
   <a class="category" href="#" data-category="Miss Narok 2027">
-    <img class="category-image" src="images-optimized/15-miss-narok-2027.webp" alt="Miss Narok 2027 pageant queen">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/15-miss-narok-2027.webp" alt="Miss Narok 2027 pageant queen">
     <span>15</span>
     <b>Miss Narok 2027</b>
   </a>
 
   <!-- 16: MISS KAJIADO -->
   <a class="category" href="#" data-category="Miss Kajiado 2027">
-    <img class="category-image" src="images-optimized/16-miss-kajiado-2027.webp" alt="Miss Kajiado 2027 pageant queen">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/16-miss-kajiado-2027.webp" alt="Miss Kajiado 2027 pageant queen">
     <span>16</span>
     <b>Miss Kajiado 2027</b>
   </a>
 
   <!-- 17: MISS SAMBURU -->
   <a class="category" href="#" data-category="Miss Samburu 2027">
-    <img class="category-image" src="images-optimized/17-miss-samburu-2027.webp" alt="Miss Samburu 2027 pageant queen">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/17-miss-samburu-2027.webp" alt="Miss Samburu 2027 pageant queen">
     <span>17</span>
     <b>Miss Samburu 2027</b>
   </a>
 
   <!-- 18: MR NAROK -->
   <a class="category" href="#" data-category="Mr Narok 2027">
-    <img class="category-image" src="images-optimized/18-mr-narok-2027.webp" alt="Mr Narok 2027">
+    <img class="category-image" loading="lazy" decoding="async" fetchpriority="low" src="images-fast/18-mr-narok-2027.webp" alt="Mr Narok 2027">
     <span>18</span>
     <b>Mr Narok 2027</b>
   </a>
@@ -300,10 +315,10 @@
   <div class="voting-board-header">
 
     <button class="board-back-button" id="boardBackButton">
-      ← Back to Categories
+      Back to Categories
     </button>
 
-    <p class="eyebrow">MAASAI TALENT ARENA · 2027</p>
+    <p class="eyebrow">MAASAI TALENT ARENA· 2027</p>
 
     <h2 id="boardCategoryTitle">Category Name</h2>
 
@@ -341,7 +356,7 @@
   <section class="countdown-panel">
 
     <div class="countdown-heading">
-      <span>▦</span>
+      <span></span>
       <strong>Competition Ends In:</strong>
     </div>
 
@@ -381,7 +396,7 @@
 <section class="panel leaderboard-panel" id="leaderboard">
 
   <div class="panel-heading">
-    <h2 id="leaderboardTitle">🏆 &nbsp;Top Contestants</h2>
+    <h2 id="leaderboardTitle"> &nbsp;Top Contestants</h2>
   </div>
 
   <div class="contestant-list" id="topContestants">
@@ -394,7 +409,7 @@
     <section class="panel featured-panel" id="contestants">
 
       <div class="panel-heading">
-        <h2>▣ &nbsp;Cast Your Vote</h2>
+        <h2> &nbsp;Cast Your Vote</h2>
         <a href="#all-contestants">Meet the talent</a>
       </div>
 
@@ -413,7 +428,7 @@
           <h3 id="featuredName">Loading contestant...</h3>
 
           <p class="featured-meta">
-           ◆ <span id="featuredCategory">Select a category</span>
+          <span id="featuredCategory">Select a category</span>
           </p>
 
           <p class="featured-message">
@@ -425,7 +440,7 @@
 </button>
 
 <small class="vote-note">
-  <i class="fas fa-star"></i> &nbsp; 10 Votes — KSh 200
+  <i class="fas fa-star"></i> &nbsp; 10 Votes  KSh 200
 </small>
 
         </div>
@@ -442,7 +457,7 @@
       <section class="panel sponsors-panel" id="sponsors">
 
         <div class="panel-heading">
-          <h2>🤝 &nbsp;Competition Sponsors</h2>
+          <h2> &nbsp;Competition Sponsors</h2>
         </div>
 
         <div class="sponsor-logos">
@@ -471,7 +486,7 @@
       <section class="prize-panel">
 
         <div class="prize-heading">
-          🏆 &nbsp;Awards. Honour. Legacy.
+         &nbsp;Awards. Honour. Legacy.
         </div>
 
         <ul>
@@ -501,7 +516,7 @@
 
   <div class="about-intro">
 
-    <span class="about-eyebrow">WHO WE ARE · OUR FIRST EDITION</span>
+    <span class="about-eyebrow">WHO WE ARE· OUR FIRST EDITION</span>
 
     <h2>
       Celebrating Our Culture.
@@ -585,13 +600,13 @@
 
   <div class="booking-event-banner">
     <div class="booking-banner-content">
-      <span class="booking-live-label">✦ FIRST EDITION</span>
+      <span class="booking-live-label">FIRST EDITION</span>
       <h3>MAASAI TALENT ARENA</h3>
       <p>An unforgettable celebration of talent, culture and recognition.</p>
       <div class="booking-banner-meta">
-        <span>✦ LIVE CELEBRATION</span>
-        <span>✦ CULTURE</span>
-        <span>✦ EXCELLENCE</span>
+        <span>LIVE CELEBRATION</span>
+        <span>CULTURE</span>
+        <span>EXCELLENCE</span>
       </div>
     </div>
   </div>
@@ -602,7 +617,7 @@
     <article class="ticket-card early-bird">
       <div class="ticket-top">
         <span class="ticket-tag">LIMITED OFFER</span>
-        <span class="ticket-icon">✦</span>
+        <span class="ticket-icon"></span>
       </div>
 
       <h3>Early Bird</h3>
@@ -615,16 +630,16 @@
 </div>
 
 <div class="early-savings">
-  <span>✦</span> SAVE KSh 500
+  <span></span> SAVE KSh 500
 </div>
 
       <p class="ticket-note">Special introductory price</p>
 
       <ul class="ticket-benefits">
-        <li>✓ General event admission</li>
-        <li>✓ Access to the awards ceremony</li>
-        <li>✓ Live entertainment experience</li>
-        <li>✓ Limited introductory offer</li>
+        <li>General event admission</li>
+        <li>Access to the awards ceremony</li>
+        <li>Live entertainment experience</li>
+        <li>Limited introductory offer</li>
       </ul>
 
       <button class="ticket-select-btn" data-ticket="Early Bird">
@@ -636,7 +651,7 @@
     <article class="ticket-card">
       <div class="ticket-top">
         <span class="ticket-tag">STANDARD ACCESS</span>
-        <span class="ticket-icon">◆</span>
+        <span class="ticket-icon"></span>
       </div>
 
       <h3>Regular</h3>
@@ -650,10 +665,10 @@
       <p class="ticket-note">Standard admission</p>
 
       <ul class="ticket-benefits">
-        <li>✓ General event admission</li>
-        <li>✓ Awards ceremony access</li>
-        <li>✓ Live performances</li>
-        <li>✓ Full event experience</li>
+        <li>General event admission</li>
+        <li>Awards ceremony access</li>
+        <li>Live performances</li>
+        <li>Full event experience</li>
       </ul>
 
       <button class="ticket-select-btn" data-ticket="Regular">
@@ -665,7 +680,7 @@
     <article class="ticket-card vip-ticket">
       <div class="ticket-top">
         <span class="ticket-tag">PREMIUM EXPERIENCE</span>
-        <span class="ticket-icon">♛</span>
+        <span class="ticket-icon"></span>
       </div>
 
       <h3>VIP</h3>
@@ -679,10 +694,10 @@
       <p class="ticket-note">Premium guest experience</p>
 
       <ul class="ticket-benefits">
-        <li>✓ VIP admission</li>
-        <li>✓ Premium seating area</li>
-        <li>✓ Priority entrance</li>
-        <li>✓ Exclusive VIP experience</li>
+        <li>VIP admission</li>
+        <li>Premium seating area</li>
+        <li>Priority entrance</li>
+        <li>Exclusive VIP experience</li>
       </ul>
 
       <button class="ticket-select-btn" data-ticket="VIP">
@@ -694,7 +709,7 @@
     <article class="ticket-card vvip-ticket">
       <div class="ticket-top">
         <span class="ticket-tag">ULTIMATE EXPERIENCE</span>
-        <span class="ticket-icon">♛</span>
+        <span class="ticket-icon"></span>
       </div>
 
       <h3>VVIP</h3>
@@ -708,10 +723,10 @@
       <p class="ticket-note">Exclusive premium access</p>
 
       <ul class="ticket-benefits">
-        <li>✓ Exclusive VVIP access</li>
-        <li>✓ Prime seating</li>
-        <li>✓ Priority event experience</li>
-        <li>✓ Premium hospitality zone</li>
+        <li>Exclusive VVIP access</li>
+        <li>Prime seating</li>
+        <li>Priority event experience</li>
+        <li>Premium hospitality zone</li>
       </ul>
 
       <button class="ticket-select-btn" data-ticket="VVIP">
@@ -734,7 +749,7 @@
     </div>
 
     <button class="table-booking-btn" id="tableBookingBtn">
-      ENQUIRE ABOUT TABLES ↗
+      ENQUIRE ABOUT TABLES â†—
     </button>
   </div>
 
@@ -786,7 +801,7 @@
         <div>
           <small>OUR PLATFORM</small>
           <h3>Maasai Talent Arena</h3>
-          <p>Discover · Celebrate · Empower</p>
+          <p>Discover· Celebrate· Empower</p>
         </div>
       </div>
 
@@ -887,7 +902,7 @@
 
     <div class="footer-brand">
       <b>MAASAI <em>TALENT ARENA</em></b>
-      <p>Discover · Celebrate · Empower</p>
+      <p>Discover· Celebrate· Empower</p>
     </div>
 
     <p class="footer-motto">
@@ -921,7 +936,7 @@
       &times;
     </button>
 
-    <div class="booking-eyebrow">MAASAI TALENT ARENA · 2027</div>
+    <div class="booking-eyebrow">MAASAI TALENT ARENA· 2027</div>
 
     <h2>Complete Your <span>Booking</span></h2>
 
@@ -984,7 +999,7 @@
 
   <div class="modal" role="dialog" aria-modal="true">
 
-    <button class="modal-close" id="closeModal">×</button>
+    <button class="modal-close" id="closeModal"></button>
     <!-- PAYMENT RESULT SCREEN -->
 <div class="payment-result-screen" id="paymentResultScreen">
 
@@ -1124,7 +1139,7 @@
       </div>
 
       <button type="submit" class="submit-table-enquiry">
-        SUBMIT TABLE ENQUIRY ↗
+        SUBMIT TABLE ENQUIRY 
       </button>
 
     </form>
@@ -1144,7 +1159,7 @@
 
     <button type="button" class="reservation-confirm-close" id="closeReservationConfirmation">&times;</button>
 
-    <div class="reservation-success-icon">✓</div>
+    <div class="reservation-success-icon"></div>
 
     <div class="booking-eyebrow">MAASAI TALENT ARENA</div>
 
@@ -1158,29 +1173,29 @@
     <div class="reservation-reference-card">
       <span>BOOKING REFERENCE</span>
       <strong id="previewBookingReference">MTA-TBL-XXXXXX</strong>
-      <span class="reservation-pending-badge">● PENDING SUBMISSION</span>
+      <span class="reservation-pending-badge">PENDING SUBMISSION</span>
     </div>
 
     <div class="reservation-preview-details">
 
       <div class="preview-detail">
         <span>CLIENT NAME</span>
-        <strong id="previewClientName">—</strong>
+        <strong id="previewClientName"></strong>
       </div>
 
       <div class="preview-detail">
         <span>PHONE NUMBER</span>
-        <strong id="previewClientPhone">—</strong>
+        <strong id="previewClientPhone"></strong>
       </div>
 
       <div class="preview-detail">
         <span>TABLE PACKAGE</span>
-        <strong id="previewTablePackage">—</strong>
+        <strong id="previewTablePackage"></strong>
       </div>
 
       <div class="preview-detail">
         <span>GUESTS</span>
-        <strong id="previewGuestCount">—</strong>
+        <strong id="previewGuestCount"></strong>
       </div>
 
       <div class="preview-detail preview-special-requests">
@@ -1199,11 +1214,11 @@
     </div>
 
     <button type="button" class="confirm-reservation-whatsapp" id="confirmReservationWhatsApp">
-      SEND ENQUIRY VIA WHATSAPP ↗
+      SEND ENQUIRY VIA WHATSAPP 
     </button>
 
     <button type="button" class="edit-reservation-button" id="editReservationDetails">
-      ← EDIT MY DETAILS
+      EDIT MY DETAILS
     </button>
 
   </div>
