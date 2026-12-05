@@ -2210,3 +2210,79 @@ break;
     waitForHero();
   }
 })();
+/* =========================================
+   CONTACT FORM - FORMSPREE AJAX SUBMISSION
+   ========================================= */
+
+(() => {
+
+  const contactForm = document.getElementById("contactForm");
+
+  if (!contactForm) return;
+
+  const contactFeedback =
+    document.getElementById("contactFormFeedback");
+
+  const contactSubmitButton =
+    contactForm.querySelector('button[type="submit"]');
+
+  if (!contactSubmitButton || !contactFeedback) return;
+
+  const originalButtonHTML = contactSubmitButton.innerHTML;
+
+  contactForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (!contactForm.reportValidity()) return;
+
+    contactSubmitButton.disabled = true;
+    contactSubmitButton.textContent = "SENDING MESSAGE...";
+
+    contactFeedback.textContent = "Please wait while we send your message.";
+
+    try {
+
+      const response = await fetch(contactForm.action, {
+        method: "POST",
+        body: new FormData(contactForm),
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.errors?.map(error => error.message).join(", ") ||
+          "Your message could not be sent. Please try again."
+        );
+      }
+
+      contactFeedback.textContent =
+        "✓ Your message has been sent successfully! Thank you for contacting Maasai People's Choice Awards.";
+
+      contactFeedback.style.color = "#28c76f";
+
+      contactForm.reset();
+
+    } catch (error) {
+
+      console.error("Contact form error:", error);
+
+      contactFeedback.textContent =
+        "Sorry, we could not send your message. Please check your internet connection and try again.";
+
+      contactFeedback.style.color = "#ff6b6b";
+
+    } finally {
+
+      contactSubmitButton.disabled = false;
+      contactSubmitButton.innerHTML = originalButtonHTML;
+
+    }
+
+  });
+
+})();

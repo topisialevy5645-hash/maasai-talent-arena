@@ -812,14 +812,44 @@
         </div>
       </div>
 
-      <div class="contact-socials">
+            <div class="contact-socials">
         <span>CONNECT WITH US</span>
 
         <div>
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-          <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
-          <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <!-- FACEBOOK -->
+          <a href="https://web.facebook.com/profile.php?id=61597073977300"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Facebook">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+
+          <!-- INSTAGRAM -->
+          <a href="https://www.instagram.com/maasaipca/"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="Instagram">
+            <i class="fab fa-instagram"></i>
+          </a>
+
+          <!-- TIKTOK -->
+          <a href="https://www.tiktok.com/@maasaipcawards"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="TikTok">
+            <i class="fab fa-tiktok"></i>
+          </a>
+
+          <!-- YOUTUBE -->
+          <a href="https://www.youtube.com/@MaasaiPeoplesChoiceAwards"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="YouTube">
+            <i class="fab fa-youtube"></i>
+          </a>
+
+          <!-- X -->
+          <a href="https://x.com/maasaiPCA"
+             target="_blank" rel="noopener noreferrer"
+             aria-label="X">
+            <i class="fa-brands fa-x-twitter"></i>
+          </a>
         </div>
       </div>
 
@@ -830,35 +860,40 @@
       <span class="form-label">GET IN TOUCH</span>
       <h3>Send Us a Message</h3>
 
-      <form class="contact-form" id="contactForm">
+<form class="contact-form" id="contactForm"
+      action="https://formspree.io/f/xbgyjjyb"
+      method="POST">
 
-        <div class="contact-input-row">
-          <div>
-            <label for="contactName">Your Name</label>
-            <input type="text" id="contactName" placeholder="Enter your name" required>
-          </div>
+  <div class="contact-input-row">
+    <div>
+      <label for="contactName">Your Name</label>
+      <input type="text" id="contactName" name="name"
+             placeholder="Enter your name" required>
+    </div>
 
-          <div>
-            <label for="contactEmail">Email Address</label>
-            <input type="email" id="contactEmail" placeholder="Enter your email" required>
-          </div>
-        </div>
+    <div>
+      <label for="contactEmail">Email Address</label>
+      <input type="email" id="contactEmail" name="email"
+             placeholder="Enter your email" required>
+    </div>
+  </div>
 
-        <label for="contactSubject">Subject</label>
-        <input type="text" id="contactSubject" placeholder="What is your enquiry about?" required>
+  <label for="contactSubject">Subject</label>
+  <input type="text" id="contactSubject" name="subject"
+         placeholder="What is your enquiry about?" required>
 
-        <label for="contactMessage">Your Message</label>
-        <textarea id="contactMessage" rows="5" placeholder="Write your message here..." required></textarea>
+  <label for="contactMessage">Your Message</label>
+  <textarea id="contactMessage" name="message" rows="5"
+            placeholder="Write your message here..." required></textarea>
 
-        <button type="submit" class="contact-submit">
-          Send Message <i class="fas fa-arrow-right"></i>
-        </button>
+  <button type="submit" class="contact-submit">
+    Send Message <i class="fas fa-arrow-right"></i>
+  </button>
 
-        <small class="contact-form-note">
-          This is a front-end demonstration. Message delivery requires a backend or form service.
-        </small>
+  <p class="contact-form-note" id="contactFormFeedback"
+     role="status" aria-live="polite"></p>
 
-      </form>
+</form>
 
     </div>
 
